@@ -37,19 +37,19 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  16 .debug_ranges 00000578  00000000  00000000  00010748  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .debug_macro  000158e9  00000000  00000000  00010cc0  2**0
+ 17 .debug_macro  000158ef  00000000  00000000  00010cc0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   00008166  00000000  00000000  000265a9  2**0
+ 18 .debug_line   00008166  00000000  00000000  000265af  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    0008adc9  00000000  00000000  0002e70f  2**0
+ 19 .debug_str    0008ade1  00000000  00000000  0002e715  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  000b94d8  2**0
+ 20 .comment      00000043  00000000  00000000  000b94f6  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  000016c0  00000000  00000000  000b951c  2**2
+ 21 .debug_frame  000016c0  00000000  00000000  000b953c  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 22 .debug_line_str 000000a0  00000000  00000000  000babdc  2**0
+ 22 .debug_line_str 000000a0  00000000  00000000  000babfc  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 23 .debug_rnglists 00000019  00000000  00000000  000bac7c  2**0
+ 23 .debug_rnglists 00000019  00000000  00000000  000bac9c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -415,25 +415,25 @@ int main(void)
  8000524:	2102      	movs	r1, #2
  8000526:	4808      	ldr	r0, [pc, #32]	@ (8000548 <main+0x48>)
  8000528:	f001 fcec 	bl	8001f04 <HAL_GPIO_WritePin>
-
-  /* Set DMA2 Stream0 fixed source address to ADC1->DR */
+#if USE_FULL_HARDWARE_DMA
+  /* Real STM32 Board Mode: 100% Autonomous Hardware DMA Transfer (Zero CPU) */
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buffer, ADC_BUF_LEN);
+#else
+  /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR into SRAM */
   DMA2_Stream0->PAR = (uint32_t)&ADC1->DR;
  800052c:	4b07      	ldr	r3, [pc, #28]	@ (800054c <main+0x4c>)
  800052e:	4a08      	ldr	r2, [pc, #32]	@ (8000550 <main+0x50>)
  8000530:	609a      	str	r2, [r3, #8]
-
-  /* Start ADC Interrupt sampling into SRAM memory buffer */
   HAL_ADC_Start_IT(&hadc1);
  8000532:	4808      	ldr	r0, [pc, #32]	@ (8000554 <main+0x54>)
  8000534:	f000 fb5c 	bl	8000bf0 <HAL_ADC_Start_IT>
-
-  /* Force SWSTART in ADC1 CR2 */
   ADC1->CR2 |= ADC_CR2_SWSTART;
  8000538:	4b07      	ldr	r3, [pc, #28]	@ (8000558 <main+0x58>)
  800053a:	689b      	ldr	r3, [r3, #8]
  800053c:	4a06      	ldr	r2, [pc, #24]	@ (8000558 <main+0x58>)
  800053e:	f043 4380 	orr.w	r3, r3, #1073741824	@ 0x40000000
  8000542:	6093      	str	r3, [r2, #8]
+#endif
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -816,8 +816,11 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
  8000770:	4a16      	ldr	r2, [pc, #88]	@ (80007cc <HAL_ADC_ConvCpltCallback+0x68>)
  8000772:	4293      	cmp	r3, r2
  8000774:	d125      	bne.n	80007c2 <HAL_ADC_ConvCpltCallback+0x5e>
-  {
-    /* Hardware DMA handles sample transfer from ADC1->DR to memory */
+    /* Real Board Mode: Called when full 1024-word buffer finishes via Hardware DMA */
+    conv_completed = 1;
+    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+#else
+    /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR to memory */
     DMA2_Stream0->M0AR = (uint32_t)&adc_buffer[buf_index];
  8000776:	4b16      	ldr	r3, [pc, #88]	@ (80007d0 <HAL_ADC_ConvCpltCallback+0x6c>)
  8000778:	881b      	ldrh	r3, [r3, #0]
@@ -858,6 +861,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     HAL_ADC_Start_IT(hadc);
  80007bc:	6878      	ldr	r0, [r7, #4]
  80007be:	f000 fa17 	bl	8000bf0 <HAL_ADC_Start_IT>
+#endif
   }
 }
  80007c2:	bf00      	nop

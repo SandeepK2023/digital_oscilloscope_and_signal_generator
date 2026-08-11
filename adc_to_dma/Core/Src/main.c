@@ -44,7 +44,9 @@ ADC_HandleTypeDef hadc1;
 DMA_HandleTypeDef hdma_adc1;
 
 /* USER CODE BEGIN PV */
-#define ADC_BUF_LEN 1024
+#define USE_FULL_HARDWARE_DMA  0  /* Set to 1 for Real Physical Board, 0 for Proteus Simulation */
+#define ADC_BUF_LEN            1024
+
 uint16_t adc_buffer[ADC_BUF_LEN];
 volatile uint16_t buf_index = 0;
 volatile uint8_t conv_completed = 0;
@@ -92,14 +94,15 @@ int main(void)
   /* Stage 3: ADC initialized -> Set PA1 LOW before starting DMA */
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
 
-  /* Set DMA2 Stream0 fixed source address to ADC1->DR */
+#if USE_FULL_HARDWARE_DMA
+  /* Real STM32 Board Mode: 100% Autonomous Hardware DMA Transfer (Zero CPU) */
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buffer, ADC_BUF_LEN);
+#else
+  /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR into SRAM */
   DMA2_Stream0->PAR = (uint32_t)&ADC1->DR;
-
-  /* Start ADC Interrupt sampling into SRAM memory buffer */
   HAL_ADC_Start_IT(&hadc1);
-
-  /* Force SWSTART in ADC1 CR2 */
   ADC1->CR2 |= ADC_CR2_SWSTART;
+#endif
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -247,7 +250,12 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
   if (hadc->Instance == ADC1)
   {
-    /* Hardware DMA handles sample transfer from ADC1->DR to memory */
+#if USE_FULL_HARDWARE_DMA
+    /* Real Board Mode: Called when full 1024-word buffer finishes via Hardware DMA */
+    conv_completed = 1;
+    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+#else
+    /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR to memory */
     DMA2_Stream0->M0AR = (uint32_t)&adc_buffer[buf_index];
     DMA2_Stream0->NDTR = 1;
     DMA2_Stream0->CR  |= DMA_SxCR_EN;
@@ -255,6 +263,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     buf_index = (buf_index + 1) % ADC_BUF_LEN;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
     HAL_ADC_Start_IT(hadc);
+#endif
   }
 }
 
