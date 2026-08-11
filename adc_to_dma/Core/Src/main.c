@@ -92,6 +92,9 @@ int main(void)
   /* Stage 3: ADC initialized -> Set PA1 LOW before starting DMA */
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
 
+  /* Set DMA2 Stream0 fixed source address to ADC1->DR */
+  DMA2_Stream0->PAR = (uint32_t)&ADC1->DR;
+
   /* Start ADC Interrupt sampling into SRAM memory buffer */
   HAL_ADC_Start_IT(&hadc1);
 
@@ -244,7 +247,11 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
   if (hadc->Instance == ADC1)
   {
-    adc_buffer[buf_index] = (uint16_t)HAL_ADC_GetValue(hadc);
+    /* Hardware DMA handles sample transfer from ADC1->DR to memory */
+    DMA2_Stream0->M0AR = (uint32_t)&adc_buffer[buf_index];
+    DMA2_Stream0->NDTR = 1;
+    DMA2_Stream0->CR  |= DMA_SxCR_EN;
+
     buf_index = (buf_index + 1) % ADC_BUF_LEN;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
     HAL_ADC_Start_IT(hadc);
