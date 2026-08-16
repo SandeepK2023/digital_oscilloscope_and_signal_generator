@@ -1,0 +1,447 @@
+FINAL SIGNAL GENERATOR HARDWARE CONNECTION LIST
+
+MCU:
+ATmega328P / Arduino UNO, +5V logic
+
+==================================================
+1. ATmega328P POWER / CLOCK / RESET
+==================================================
+
+VCC  -> +5V
+AVCC -> +5V
+GND  -> GND
+GND  -> GND
+
+AREF -> 100nF -> GND
+
+RESET -> 10k resistor -> +5V
+Optional RESET push button: RESET -> button -> GND
+
+16 MHz crystal:
+XTAL1 -> 16 MHz crystal -> XTAL2
+XTAL1 -> 22pF -> GND
+XTAL2 -> 22pF -> GND
+
+
+==================================================
+2. I2C BUS
+==================================================
+
+ATmega A4 / PC4 -> SDA bus
+ATmega A5 / PC5 -> SCL bus
+
+SDA -> 4.7k resistor -> +5V
+SCL -> 4.7k resistor -> +5V
+
+Only ONE pair of I2C pull-up resistors is required for the whole I2C bus.
+
+Both MCP23017 devices share SDA and SCL.
+
+
+==================================================
+3. MCP23017 #1 - BUTTON CONTROLLER
+==================================================
+
+I2C:
+SDA -> ATmega A4
+SCL -> ATmega A5
+
+Power:
+VDD -> +5V
+VSS -> GND
+
+Address:
+A0 -> GND
+A1 -> GND
+A2 -> GND
+
+Address = 0x20
+
+RESET -> 10k resistor -> +5V
+
+INTA -> NC
+INTB -> NC
+
+Decoupling:
+VDD -> 100nF -> GND
+
+BUTTON CONNECTION:
+Each button:
+MCP23017 GPIO -> button -> GND
+
+Configure button GPIO as INPUT with internal pull-up.
+
+Button released = HIGH
+Button pressed  = LOW
+
+Keep the existing button assignments already used in the project.
+
+
+==================================================
+4. MCP23017 #2 - 16-SEGMENT DISPLAY
+==================================================
+
+I2C:
+SDA -> ATmega A4
+SCL -> ATmega A5
+
+Power:
+VDD -> +5V
+VSS -> GND
+
+Address:
+A0 -> +5V
+A1 -> GND
+A2 -> GND
+
+Address = 0x21
+
+RESET -> 10k resistor -> +5V
+
+INTA -> NC
+INTB -> NC
+
+Decoupling:
+VDD -> 100nF -> GND
+
+
+==================================================
+5. 16-SEGMENT DISPLAY GEOMETRY
+==================================================
+
+Use exactly 16 segments: A through P.
+
+Display shape:
+
+      AAAAAAA     BBBBBBB
+     F       \   /       C
+     F        H I        C
+     F         J         C
+      GGGGGGG     KKKKKKK
+     E         L         D
+     E        M N        D
+     E       /   \       D
+      OOOOOOO     PPPPPPP
+
+
+==================================================
+6. MCP23017 #2 -> 16-SEGMENT A-P MAPPING
+==================================================
+
+GPA0 -> 330 ohm -> Segment A
+GPA1 -> 330 ohm -> Segment B
+GPA2 -> 330 ohm -> Segment C
+GPA3 -> 330 ohm -> Segment D
+GPA4 -> 330 ohm -> Segment E
+GPA5 -> 330 ohm -> Segment F
+GPA6 -> 330 ohm -> Segment G
+GPA7 -> 330 ohm -> Segment H
+
+GPB0 -> 330 ohm -> Segment I
+GPB1 -> 330 ohm -> Segment J
+GPB2 -> 330 ohm -> Segment K
+GPB3 -> 330 ohm -> Segment L
+GPB4 -> 330 ohm -> Segment M
+GPB5 -> 330 ohm -> Segment N
+GPB6 -> 330 ohm -> Segment O
+GPB7 -> 330 ohm -> Segment P
+
+Each segment must have its own current-limiting resistor.
+
+For the present common-cathode LED experiment:
+
+All LED cathodes -> GND
+
+Therefore:
+
+MCP23017 output HIGH -> corresponding segment ON
+MCP23017 output LOW  -> corresponding segment OFF
+
+There is NO multiplexing/scanning for this display.
+
+The MCP23017 holds the output pattern until another pattern is written.
+
+
+==================================================
+7. 16-SEGMENT BIT NUMBERING
+==================================================
+
+Bit 0  = A = GPA0
+Bit 1  = B = GPA1
+Bit 2  = C = GPA2
+Bit 3  = D = GPA3
+Bit 4  = E = GPA4
+Bit 5  = F = GPA5
+Bit 6  = G = GPA6
+Bit 7  = H = GPA7
+
+Bit 8  = I = GPB0
+Bit 9  = J = GPB1
+Bit 10 = K = GPB2
+Bit 11 = L = GPB3
+Bit 12 = M = GPB4
+Bit 13 = N = GPB5
+Bit 14 = O = GPB6
+Bit 15 = P = GPB7
+
+
+==================================================
+8. MAX7219 - NUMERIC 7-SEGMENT DISPLAY
+==================================================
+
+SPI connections:
+
+ATmega D11 / PB3 / MOSI -> MAX7219 DIN
+ATmega D13 / PB5 / SCK  -> MAX7219 CLK
+ATmega D10 / PB2        -> MAX7219 LOAD / CS
+
+Power:
+MAX7219 VCC -> +5V
+MAX7219 GND -> GND
+
+MAX7219 segment outputs:
+
+MAX7219 SEG A -> 7-segment A
+MAX7219 SEG B -> 7-segment B
+MAX7219 SEG C -> 7-segment C
+MAX7219 SEG D -> 7-segment D
+MAX7219 SEG E -> 7-segment E
+MAX7219 SEG F -> 7-segment F
+MAX7219 SEG G -> 7-segment G
+
+MAX7219 DIG0 -> first digit common
+MAX7219 DIG1 -> second digit common
+MAX7219 DIG2 -> third digit common
+etc.
+
+The existing MAX7219 common-cathode display arrangement that is already working in Proteus should be retained.
+
+MAX7219 ISET -> its required current-setting resistor.
+
+Add the required MAX7219 supply decoupling capacitor close to the IC.
+
+
+==================================================
+9. AD9833 SIGNAL GENERATOR
+==================================================
+
+SPI connections:
+
+ATmega D11 / PB3 / MOSI -> AD9833 SDATA
+ATmega D13 / PB5 / SCK  -> AD9833 SCLK
+ATmega D9 / PB1         -> AD9833 FSYNC
+
+Power:
+
+AD9833 VDD -> +3.3V
+AD9833 GND -> GND
+
+AD9833 output:
+
+AD9833 VOUT
+   -> filter / conditioning
+   -> OPA1678
+   -> DC offset / amplitude conditioning
+   -> BNC output
+
+IMPORTANT:
+AD9833 is a 3.3V device. The final PCB design must check ATmega 5V SPI logic compatibility and use appropriate level shifting if required.
+
+
+==================================================
+10. OPA1678 ANALOG SECTION
+==================================================
+
+Signal path:
+
+AD9833 VOUT
+   ->
+filter / conditioning
+   ->
+OPA1678
+   ->
+DC offset stage
+   ->
+BNC output
+
+OPA1678 power connections depend on whether the final design uses single-supply or dual-supply operation.
+
+Do not finalize the OPA1678 supply connections until the final analog supply/offset architecture is fixed.
+
+
+==================================================
+11. UI STATUS LED
+==================================================
+
+MCU GPIO -> 330 ohm -> LED anode
+LED cathode -> GND
+
+GPIO HIGH -> LED ON
+GPIO LOW  -> LED OFF
+
+Keep this LED separate from the MCP23017 16-segment outputs.
+
+
+==================================================
+12. ATMEGA PIN ALLOCATION
+==================================================
+
+D0 / PD0 -> UART RX / optional serial debugging
+D1 / PD1 -> UART TX / optional serial debugging
+
+D2 / PD2 -> available / UI
+D3 / PD3 -> available / UI
+D4 / PD4 -> existing UI / LED assignment
+D5 / PD5 -> available
+D6 / PD6 -> available
+D7 / PD7 -> available
+
+D8 / PB0 -> available
+
+D9 / PB1 -> AD9833 FSYNC
+D10 / PB2 -> MAX7219 CS / LOAD
+D11 / PB3 -> SPI MOSI -> AD9833 + MAX7219
+D12 / PB4 -> SPI MISO / currently available
+D13 / PB5 -> SPI SCK -> AD9833 + MAX7219
+
+A0 / PC0 -> available
+A1 / PC1 -> available
+A2 / PC2 -> available
+A3 / PC3 -> available
+
+A4 / PC4 -> I2C SDA
+A5 / PC5 -> I2C SCL
+
+
+==================================================
+13. SHARED SPI BUS
+==================================================
+
+SPI MOSI:
+ATmega D11 -> AD9833 SDATA
+           -> MAX7219 DIN
+
+SPI SCK:
+ATmega D13 -> AD9833 SCLK
+           -> MAX7219 CLK
+
+Separate chip-select/control signals:
+
+ATmega D9  -> AD9833 FSYNC
+ATmega D10 -> MAX7219 CS/LOAD
+
+Therefore both devices can share MOSI and SCK without conflict.
+
+
+==================================================
+14. SHARED I2C BUS
+==================================================
+
+ATmega A4 / SDA
+    |
+    +---- MCP23017 #1 (0x20)
+    |
+    +---- MCP23017 #2 (0x21)
+
+ATmega A5 / SCL
+    |
+    +---- MCP23017 #1 (0x20)
+    |
+    +---- MCP23017 #2 (0x21)
+
+MCP23017 #1 = buttons
+MCP23017 #2 = 16-segment display
+
+Both devices have different addresses, so they can share the same I2C bus.
+
+
+==================================================
+15. COMMON GROUND
+==================================================
+
+All required digital/analog circuits share a common ground reference:
+
+ATmega GND
+    |
+    +-- MCP23017 #1 GND
+    +-- MCP23017 #2 GND
+    +-- MAX7219 GND
+    +-- AD9833 GND
+    +-- OPA1678 ground/reference
+    +-- button grounds
+    +-- 16-segment LED cathode GND
+
+For the final PCB, analog and digital ground routing should be planned carefully rather than using long random ground traces.
+
+
+==================================================
+16. OVERALL ARCHITECTURE
+==================================================
+
+                         ATmega328P
+                      +--------------+
+                      |              |
+             SDA ----| A4           |
+             SCL ----| A5           |
+                      |              |
+        SPI MOSI -----| D11          |
+        SPI SCK ------| D13          |
+                      |              |
+ AD9833 FSYNC --------| D9           |
+ MAX7219 CS ----------| D10          |
+                      +------+-------+
+                             |
+              +--------------+--------------+
+              |              |              |
+              v              v              v
+       MCP23017 #1    MCP23017 #2       SPI BUS
+          0x20            0x21
+              |              |          +---------+
+              |              |          |         |
+           BUTTONS       16-SEGMENT   AD9833   MAX7219
+                           A-P           |         |
+                                         |         |
+                                         v         v
+                                      OPA1678   7-SEG
+                                         |
+                                         v
+                                        BNC
+
+
+==================================================
+17. IMPORTANT FINAL DESIGN NOTES
+==================================================
+
+1. MCP23017 #1 is the button controller at I2C address 0x20.
+
+2. MCP23017 #2 is the 16-segment controller at I2C address 0x21.
+
+3. Both MCP23017 devices share the same SDA and SCL lines.
+
+4. Only one pair of I2C pull-up resistors is required.
+
+5. The 16-segment display uses exactly A-P. There are no G1/G2 segments.
+
+6. The current 16-LED experiment uses common cathodes connected to GND.
+
+7. Each 16-segment LED/segment has its own current-limiting resistor.
+
+8. MCP23017 provides static GPIO control. No software scanning or multiplexing is required.
+
+9. The MCP23017 output pattern remains until the MCU writes a new pattern.
+
+10. AD9833 and MAX7219 share MOSI and SCK.
+
+11. AD9833 uses D9 as FSYNC.
+
+12. MAX7219 uses D10 as CS/LOAD.
+
+13. AD9833 operates at 3.3V. Final PCB design must address the 5V ATmega-to-3.3V AD9833 logic interface.
+
+14. MAX7219 operates from +5V in the current design.
+
+15. MCP23017 operates from +5V in the current design.
+
+16. The exact OPA1678 supply arrangement still needs to be finalized based on the desired output amplitude and DC-offset range.
+
+17. Do not order the final PCB until the AD9833 level shifting, OPA1678 power/offset circuit, and exact display part pinout have been finalized.
