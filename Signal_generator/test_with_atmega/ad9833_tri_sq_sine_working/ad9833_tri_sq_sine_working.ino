@@ -4,40 +4,102 @@
 #include <stdint.h>
 
 // ============================================================
-// AD9833 configuration
+// AD9833 CONFIGURATION
 // ============================================================
 
 #define AD9833_FSYNC   PB2
 #define AD9833_MCLK    25000000UL
 
+
 // ============================================================
-// SPI initialization
+// OFFSET PWM CONFIGURATION
+// ============================================================
+//
+// PB1 = Arduino D9 = OC1A
+//
+//
+//
+// PB1 / D9
+//    |
+//   10kΩ
+//    |
+//    +----------> DC OFFSET
+//    |
+//   1µF
+//    |
+//   GND
+//
+// PWM frequency = 31.25 kHz
+//
+// F_CPU = 8 MHz
+// Timer1 Fast PWM 8-bit
+// Prescaler = 1
+//
+// PWM frequency:
+//
+//      8 MHz / 256
+//      = 31.25 kHz
+//
+// The RC filter converts the PWM into a DC voltage.
+//
+// ============================================================
+
+#define OFFSET_PWM_PIN PB1
+
+
+// ============================================================
+// DC OFFSET VARIABLE
+// ============================================================
+//
+// 0   = approximately 0 V
+// 64  = approximately 1.25 V
+// 128 = approximately 2.50 V
+// 192 = approximately 3.75 V
+// 255 = approximately 5.00 V
+//
+// Change this value to change the DC offset.
+//
+// ============================================================
+
+uint8_t OFFSET_VALUE = 128;
+
+
+// ============================================================
+// SPI INITIALIZATION
 // ============================================================
 
 void SPI_Init(void)
 {
-    // ATmega328P:
+    // --------------------------------------------------------
+    // ATmega328P SPI pins
     //
     // PB3 = MOSI
     // PB5 = SCK
-    // PB2 = FSYNC / SS
-    //
-    // Make all three outputs.
+    // PB2 = FSYNC
+    // --------------------------------------------------------
 
     DDRB |= (1 << PB3) |
             (1 << PB5) |
             (1 << AD9833_FSYNC);
 
+
+    // --------------------------------------------------------
     // FSYNC inactive HIGH
+    // --------------------------------------------------------
+
     PORTB |= (1 << AD9833_FSYNC);
 
-    // SPI:
+
+    // --------------------------------------------------------
+    // SPI configuration
+    //
     // SPE  = SPI enable
     // MSTR = Master mode
-    // SPR0 = clock divider
+    // SPR0 = clock / 16
     //
     // F_CPU = 8 MHz
-    // SPI clock = 8 MHz / 16 = 500 kHz
+    // SPI clock = 500 kHz
+    // --------------------------------------------------------
 
     SPCR = (1 << SPE) |
            (1 << MSTR) |
@@ -46,8 +108,9 @@ void SPI_Init(void)
     SPSR = 0;
 }
 
+
 // ============================================================
-// Send one byte through SPI
+// SEND ONE BYTE THROUGH SPI
 // ============================================================
 
 void SPI_SendByte(uint8_t data)
@@ -55,41 +118,58 @@ void SPI_SendByte(uint8_t data)
     SPDR = data;
 
     // Wait until transmission is complete
+
     while (!(SPSR & (1 << SPIF)))
     {
         ;
     }
 }
 
+
 // ============================================================
-// Send one 16-bit command to AD9833
+// WRITE ONE 16-BIT WORD TO AD9833
 // ============================================================
 
 void AD9833_Write(uint16_t data)
 {
-    // FSYNC LOW = begin transmission
+    // --------------------------------------------------------
+    // Start transmission
+    // --------------------------------------------------------
+
     PORTB &= ~(1 << AD9833_FSYNC);
 
+
+    // --------------------------------------------------------
     // AD9833 expects MSB first
+    // --------------------------------------------------------
+
     SPI_SendByte((uint8_t)(data >> 8));
+
     SPI_SendByte((uint8_t)(data & 0xFF));
 
-    // FSYNC HIGH = end transmission
+
+    // --------------------------------------------------------
+    // End transmission
+    // --------------------------------------------------------
+
     PORTB |= (1 << AD9833_FSYNC);
 }
 
+
 // ============================================================
-// Set AD9833 frequency
+// SET AD9833 FREQUENCY
 // ============================================================
 
 void AD9833_SetFrequency(uint32_t frequency)
 {
     uint32_t freq_word;
 
+
     /*
        AD9833 frequency equation:
 
-       FREQWORD = frequency × 2^28 / MCLK
+       FREQWORD =
+       frequency × 2^28 / MCLK
 
        MCLK = 25 MHz
     */
@@ -98,12 +178,15 @@ void AD9833_SetFrequency(uint32_t frequency)
         ((uint64_t)frequency * 268435456ULL)
         / AD9833_MCLK;
 
+
     // --------------------------------------------------------
     // Put AD9833 into RESET
+    //
     // B28 = 1
     // --------------------------------------------------------
 
     AD9833_Write(0x2100);
+
 
     // --------------------------------------------------------
     // Send lower 14 bits
@@ -114,6 +197,7 @@ void AD9833_SetFrequency(uint32_t frequency)
         (freq_word & 0x3FFF)
     );
 
+
     // --------------------------------------------------------
     // Send upper 14 bits
     // --------------------------------------------------------
@@ -123,16 +207,18 @@ void AD9833_SetFrequency(uint32_t frequency)
         ((freq_word >> 14) & 0x3FFF)
     );
 
+
     // --------------------------------------------------------
     // Release RESET
-    // Sine wave
+    // Sine waveform
     // --------------------------------------------------------
 
     AD9833_Write(0x2000);
 }
 
+
 // ============================================================
-// Select SINE waveform
+// SINE WAVE
 // ============================================================
 
 void AD9833_Sine(void)
@@ -140,8 +226,9 @@ void AD9833_Sine(void)
     AD9833_Write(0x2000);
 }
 
+
 // ============================================================
-// Select TRIANGLE waveform
+// TRIANGLE WAVE
 // ============================================================
 
 void AD9833_Triangle(void)
@@ -149,8 +236,9 @@ void AD9833_Triangle(void)
     AD9833_Write(0x2002);
 }
 
+
 // ============================================================
-// Select SQUARE waveform
+// SQUARE WAVE
 // ============================================================
 
 void AD9833_Square(void)
@@ -158,42 +246,170 @@ void AD9833_Square(void)
     AD9833_Write(0x2028);
 }
 
+
+// ============================================================
+// OFFSET PWM INITIALIZATION
+// ============================================================
+//
+// PB1 / D9 / OC1A
+//
+// Timer1 Fast PWM 8-bit
+//
+// PWM frequency:
+//
+//              F_CPU
+//   fPWM = -------------
+//              256
+//
+//          8,000,000
+//        = -----------
+//             256
+//
+//        = 31,250 Hz
+//
+//        = 31.25 kHz
+//
+// Prescaler = 1
+//
+// ============================================================
+
+void Offset_PWM_Init(void)
+{
+    // --------------------------------------------------------
+    // PB1 / D9 as output
+    // --------------------------------------------------------
+
+    DDRB |= (1 << OFFSET_PWM_PIN);
+
+
+    // --------------------------------------------------------
+    // Timer1 configuration
+    //
+    // Fast PWM 8-bit
+    //
+    // WGM10 = 1
+    // WGM12 = 1
+    //
+    // TOP = 0xFF
+    //
+    // COM1A1 = 1
+    //
+    // Non-inverting PWM on OC1A / PB1
+    // --------------------------------------------------------
+
+    TCCR1A =
+        (1 << COM1A1) |
+        (1 << WGM10);
+
+
+    // --------------------------------------------------------
+    // Prescaler = 1
+    //
+    // CS10 = 1
+    //
+    // Therefore:
+    //
+    // PWM = 8 MHz / 256
+    //     = 31.25 kHz
+    // --------------------------------------------------------
+
+    TCCR1B =
+        (1 << WGM12) |
+        (1 << CS10);
+
+
+    // --------------------------------------------------------
+    // Initial PWM duty cycle
+    // --------------------------------------------------------
+
+    OCR1A = OFFSET_VALUE;
+}
+
+
+// ============================================================
+// SET OFFSET
+// ============================================================
+//
+// value = 0 to 255
+//
+// Examples:
+//
+// 0   → 0 V
+// 64  → ~1.25 V
+// 128 → ~2.50 V
+// 192 → ~3.75 V
+// 255 → ~5.00 V
+//
+// ============================================================
+
+void SetOffset(uint8_t value)
+{
+    OFFSET_VALUE = value;
+
+    OCR1A = OFFSET_VALUE;
+}
+
+
 // ============================================================
 // MAIN SETUP
 // ============================================================
 
 void setup(void)
 {
-    // Initialize hardware SPI
+    // --------------------------------------------------------
+    // Initialize SPI
+    // --------------------------------------------------------
+
     SPI_Init();
 
+
     // --------------------------------------------------------
-    // TEST FREQUENCY
+    // Initialize high-frequency PWM
     // --------------------------------------------------------
-    // Change this to:
+
+    Offset_PWM_Init();
+
+
+    // --------------------------------------------------------
+    // AD9833 TEST FREQUENCY
+    // --------------------------------------------------------
     //
-    // 1000    = 1 kHz
-    // 10000   = 10 kHz
-    // 100000  = 100 kHz
+    // 1000     = 1 kHz
+    // 10000    = 10 kHz
+    // 100000   = 100 kHz
     //
     // --------------------------------------------------------
 
     AD9833_SetFrequency(1000);
 
+
     // --------------------------------------------------------
     // SELECT WAVEFORM
     // --------------------------------------------------------
+
+    AD9833_Triangle();
+
+
+    // --------------------------------------------------------
+    // INITIAL DC OFFSET
+    // --------------------------------------------------------
     //
-    // Test these one at a time:
+    // 128 = 50% duty cycle
     //
-    // AD9833_Sine();
-    // AD9833_Triangle();
-    // AD9833_Square();
+    // Average PWM voltage:
+    //
+    // 5 V × (128 / 255)
+    //
+    // ≈ 2.51 V
+    //
+    // After the RC filter, this should be approximately
+    // 2.5 V DC.
     //
     // --------------------------------------------------------
 
-    AD9833_Triangle();
+    SetOffset(51); //1v
 }
+
 
 // ============================================================
 // MAIN LOOP
@@ -202,13 +418,26 @@ void setup(void)
 void loop(void)
 {
     /*
-       Nothing needs to happen here.
+       Nothing is required here.
 
-       The AD9833 continuously generates the waveform
-       after being configured.
+       AD9833 continuously generates the waveform.
 
-       This is exactly what we want for the final design:
-       the MCU is free to handle buttons, display, DSO,
-       communication, etc.
+       Timer1 continuously generates the 31.25 kHz PWM.
+
+       The RC filter converts the PWM into DC.
+
+       Change:
+
+           SetOffset(128);
+
+       to test different DC voltages.
+
+       Examples:
+
+           SetOffset(0);
+           SetOffset(64);
+           SetOffset(128);
+           SetOffset(192);
+           SetOffset(255);
     */
 }
