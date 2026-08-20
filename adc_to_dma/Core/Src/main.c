@@ -21,17 +21,33 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <string.h>
+#include <stdint.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+#pragma pack(push, 1)
+typedef struct {
+    uint8_t  sync_header[2]; /* 0xAA, 0x55 */
+    uint16_t frame_index;
+    uint16_t payload_len;
+} PacketHeader_t;
 
+typedef struct {
+    uint16_t checksum;
+    uint8_t  end_marker[2];  /* 0x55, 0xAA */
+} PacketTail_t;
+#pragma pack(pop)
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define HALF_BUF_LEN           (ADC_BUF_LEN / 2)
+#define SYNC_BYTE_1            0xAA
+#define SYNC_BYTE_2            0x55
+#define END_BYTE_1             0x55
+#define END_BYTE_2             0xAA
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -51,6 +67,9 @@ uint16_t adc_buffer[ADC_BUF_LEN];
 volatile uint16_t buf_index = 0;
 volatile uint8_t conv_completed = 0;
 volatile uint8_t half_conv_completed = 0;
+
+static uint8_t tx_frame_buffer[sizeof(PacketHeader_t) + (ADC_BUF_LEN * sizeof(uint16_t)) + sizeof(PacketTail_t)];
+static volatile uint16_t tx_frame_sequence = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -59,7 +78,10 @@ static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_ADC1_Init(void);
 /* USER CODE BEGIN PFP */
-
+static void MX_USART1_UART_Init(void);
+void SoftUART_SendByte(uint8_t byte);
+uint16_t Calculate_Checksum(const uint8_t *data, uint16_t len);
+void Send_Oscilloscope_Frame(const uint16_t *sample_ptr, uint16_t sample_count);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -87,6 +109,9 @@ int main(void)
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET);
 
   MX_DMA_Init();
+
+  /* Initialize USART1 for PC / COMPIM Serial Transmission */
+  MX_USART1_UART_Init();
 
   /* Stage 2: DMA initialized -> Keep PA1 HIGH */
   MX_ADC1_Init();
@@ -246,6 +271,91 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+static void MX_USART1_UART_Init(void)
+{
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  GPIO_InitStruct.Pin = GPIO_PIN_9;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* Set TX idle state HIGH */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+}
+
+static inline void SoftUART_Delay(void)
+{
+  /* ~104 microseconds at 16 MHz HSI for 9600 Baud in Proteus */
+  for (volatile int d = 0; d < 350; d++);
+}
+
+void SoftUART_SendByte(uint8_t byte)
+{
+  /* 1. Start Bit (LOW) */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+  SoftUART_Delay();
+
+  /* 2. 8 Data Bits (LSB first) */
+  for (int i = 0; i < 8; i++)
+  {
+    if (byte & (1 << i))
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+    else
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+    SoftUART_Delay();
+  }
+
+  /* 3. Stop Bit (HIGH) */
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+  SoftUART_Delay();
+}
+
+uint16_t Calculate_Checksum(const uint8_t *data, uint16_t len)
+{
+  uint16_t sum = 0;
+  for (uint16_t i = 0; i < len; i++)
+  {
+    sum += data[i];
+  }
+  return sum;
+}
+
+void Send_Oscilloscope_Frame(const uint16_t *sample_ptr, uint16_t sample_count)
+{
+  uint16_t payload_bytes = sample_count * sizeof(uint16_t);
+  PacketHeader_t header;
+  PacketTail_t tail;
+
+  header.sync_header[0] = SYNC_BYTE_1;  /* 0xAA */
+  header.sync_header[1] = SYNC_BYTE_2;  /* 0x55 */
+  header.frame_index    = tx_frame_sequence++;
+  header.payload_len    = payload_bytes;
+
+  tail.checksum         = Calculate_Checksum((const uint8_t*)sample_ptr, payload_bytes);
+  tail.end_marker[0]    = END_BYTE_1;   /* 0x55 */
+  tail.end_marker[1]    = END_BYTE_2;   /* 0xAA */
+
+  uint8_t *dest = tx_frame_buffer;
+  memcpy(dest, &header, sizeof(PacketHeader_t));
+  dest += sizeof(PacketHeader_t);
+
+  memcpy(dest, sample_ptr, payload_bytes);
+  dest += payload_bytes;
+
+  memcpy(dest, &tail, sizeof(PacketTail_t));
+  dest += sizeof(PacketTail_t);
+
+  uint16_t total_packet_bytes = sizeof(PacketHeader_t) + payload_bytes + sizeof(PacketTail_t);
+
+  for (uint16_t i = 0; i < total_packet_bytes; i++)
+  {
+    SoftUART_SendByte(tx_frame_buffer[i]);
+  }
+}
+
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
 {
   if (hadc->Instance == ADC1)
@@ -255,13 +365,26 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     conv_completed = 1;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
 #else
-    /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR to memory */
+    /* Clear all DMA2 Stream 0 status/error flags */
+    DMA2->LIFCR = 0x3F;
+
+    /* Reconfigure and enable DMA2 Stream 0 */
+    DMA2_Stream0->CR  &= ~DMA_SxCR_EN;
     DMA2_Stream0->M0AR = (uint32_t)&adc_buffer[buf_index];
     DMA2_Stream0->NDTR = 1;
     DMA2_Stream0->CR  |= DMA_SxCR_EN;
 
     buf_index = (buf_index + 1) % ADC_BUF_LEN;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+
+    /* When 64 samples are ready, transmit frame */
+    if (buf_index % 64 == 0)
+    {
+      Send_Oscilloscope_Frame(adc_buffer, 64);
+    }
+
+    /* Clear ADC EOC flag and trigger next sample */
+    __HAL_ADC_CLEAR_FLAG(hadc, ADC_FLAG_EOC);
     HAL_ADC_Start_IT(hadc);
 #endif
   }
