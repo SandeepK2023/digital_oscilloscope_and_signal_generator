@@ -288,28 +288,29 @@ static void MX_USART1_UART_Init(void)
 
 static inline void SoftUART_Delay(void)
 {
-  /* ~104 microseconds at 16 MHz HSI for 9600 Baud in Proteus */
-  for (volatile int d = 0; d < 350; d++);
+  /* Calibrated 9600 Baud bit delay for Proteus SPICE simulation */
+  for (volatile int d = 0; d < 185; d++);
 }
 
 void SoftUART_SendByte(uint8_t byte)
 {
-  /* 1. Start Bit (LOW) */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+  /* 1. Start Bit (LOW) - 1 cycle atomic write */
+  GPIOA->BSRR = (uint32_t)GPIO_PIN_9 << 16;
   SoftUART_Delay();
 
   /* 2. 8 Data Bits (LSB first) */
   for (int i = 0; i < 8; i++)
   {
     if (byte & (1 << i))
-      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+      GPIOA->BSRR = GPIO_PIN_9;                  /* Set HIGH (1 cycle) */
     else
-      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+      GPIOA->BSRR = (uint32_t)GPIO_PIN_9 << 16;  /* Set LOW  (1 cycle) */
     SoftUART_Delay();
   }
 
-  /* 3. Stop Bit (HIGH) */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+  /* 3. Two Stop Bits (HIGH) for guaranteed receiver frame sync */
+  GPIOA->BSRR = GPIO_PIN_9;
+  SoftUART_Delay();
   SoftUART_Delay();
 }
 
@@ -325,34 +326,55 @@ uint16_t Calculate_Checksum(const uint8_t *data, uint16_t len)
 
 void Send_Oscilloscope_Frame(const uint16_t *sample_ptr, uint16_t sample_count)
 {
-  uint16_t payload_bytes = sample_count * sizeof(uint16_t);
-  PacketHeader_t header;
-  PacketTail_t tail;
-
-  header.sync_header[0] = SYNC_BYTE_1;  /* 0xAA */
-  header.sync_header[1] = SYNC_BYTE_2;  /* 0x55 */
-  header.frame_index    = tx_frame_sequence++;
-  header.payload_len    = payload_bytes;
-
-  tail.checksum         = Calculate_Checksum((const uint8_t*)sample_ptr, payload_bytes);
-  tail.end_marker[0]    = END_BYTE_1;   /* 0x55 */
-  tail.end_marker[1]    = END_BYTE_2;   /* 0xAA */
-
-  uint8_t *dest = tx_frame_buffer;
-  memcpy(dest, &header, sizeof(PacketHeader_t));
-  dest += sizeof(PacketHeader_t);
-
-  memcpy(dest, sample_ptr, payload_bytes);
-  dest += payload_bytes;
-
-  memcpy(dest, &tail, sizeof(PacketTail_t));
-  dest += sizeof(PacketTail_t);
-
-  uint16_t total_packet_bytes = sizeof(PacketHeader_t) + payload_bytes + sizeof(PacketTail_t);
-
-  for (uint16_t i = 0; i < total_packet_bytes; i++)
+  /* 1. Header Marker */
+  const char *prefix = "$WAVE:";
+  for (int i = 0; prefix[i] != '\0'; i++)
   {
-    SoftUART_SendByte(tx_frame_buffer[i]);
+    SoftUART_SendByte((uint8_t)prefix[i]);
+  }
+
+  /* 2. Stream comma-separated SRAM samples */
+  char num_str[8];
+  for (uint16_t i = 0; i < sample_count; i++)
+  {
+    uint16_t val = sample_ptr[i];
+    int len = 0;
+
+    /* Fast integer-to-ASCII conversion */
+    if (val == 0)
+    {
+      num_str[len++] = '0';
+    }
+    else
+    {
+      char temp[6];
+      int t_idx = 0;
+      while (val > 0)
+      {
+        temp[t_idx++] = '0' + (val % 10);
+        val /= 10;
+      }
+      for (int k = t_idx - 1; k >= 0; k--)
+      {
+        num_str[len++] = temp[k];
+      }
+    }
+
+    if (i < sample_count - 1)
+    {
+      num_str[len++] = ',';
+    }
+    else
+    {
+      num_str[len++] = ';';
+      num_str[len++] = '\r';
+      num_str[len++] = '\n';
+    }
+
+    for (int k = 0; k < len; k++)
+    {
+      SoftUART_SendByte((uint8_t)num_str[k]);
+    }
   }
 }
 
@@ -365,11 +387,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     conv_completed = 1;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
 #else
-    /* Clear all DMA2 Stream 0 status/error flags */
-    DMA2->LIFCR = 0x3F;
-
-    /* Reconfigure and enable DMA2 Stream 0 */
-    DMA2_Stream0->CR  &= ~DMA_SxCR_EN;
+    /* Proteus Simulation Mode: Hardware DMA2 moves sample from ADC1->DR to memory */
     DMA2_Stream0->M0AR = (uint32_t)&adc_buffer[buf_index];
     DMA2_Stream0->NDTR = 1;
     DMA2_Stream0->CR  |= DMA_SxCR_EN;
@@ -377,14 +395,13 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc)
     buf_index = (buf_index + 1) % ADC_BUF_LEN;
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
 
-    /* When 64 samples are ready, transmit frame */
-    if (buf_index % 64 == 0)
+    /* When 64 samples are in SRAM, transmit frame cleanly */
+    if (buf_index == 64)
     {
       Send_Oscilloscope_Frame(adc_buffer, 64);
+      buf_index = 0;
     }
 
-    /* Clear ADC EOC flag and trigger next sample */
-    __HAL_ADC_CLEAR_FLAG(hadc, ADC_FLAG_EOC);
     HAL_ADC_Start_IT(hadc);
 #endif
   }

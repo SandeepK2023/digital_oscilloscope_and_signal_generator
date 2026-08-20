@@ -6,8 +6,8 @@
 ../Core/Src/main.c:274:13:MX_USART1_UART_Init	32	static
 ../Core/Src/main.c:289:20:SoftUART_Delay	16	static
 ../Core/Src/main.c:295:6:SoftUART_SendByte	24	static
-../Core/Src/main.c:316:10:Calculate_Checksum	24	static
-../Core/Src/main.c:326:6:Send_Oscilloscope_Frame	40	static
-../Core/Src/main.c:359:6:HAL_ADC_ConvCpltCallback	16	static
-../Core/Src/main.c:388:6:HAL_ADC_ConvHalfCpltCallback	16	static
-../Core/Src/main.c:401:6:Error_Handler	16	static
+../Core/Src/main.c:317:10:Calculate_Checksum	24	static
+../Core/Src/main.c:327:6:Send_Oscilloscope_Frame	64	static
+../Core/Src/main.c:381:6:HAL_ADC_ConvCpltCallback	16	static
+../Core/Src/main.c:410:6:HAL_ADC_ConvHalfCpltCallback	16	static
+../Core/Src/main.c:423:6:Error_Handler	16	static

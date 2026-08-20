@@ -221,10 +221,31 @@ class OscilloscopeApp:
                 self.lbl_status.config(text="Disconnected", fg="#aaaaaa")
 
     def _serial_read_loop(self):
+        text_buffer = ""
         while self.running and self.is_connected:
             try:
                 data = self.serial_port.read(1024)
                 if data:
+                    # 1. Check for text-framed lines (e.g., 2693,2698,2664...; or $WAVE:...)
+                    try:
+                        text_chunk = data.decode('utf-8', errors='ignore')
+                        text_buffer += text_chunk
+                        while ';' in text_buffer or '\n' in text_buffer:
+                            # Split by delimiter (; or \n)
+                            delim = ';' if ';' in text_buffer else '\n'
+                            line, text_buffer = text_buffer.split(delim, 1)
+                            line = line.replace('$WAVE:', '').strip(' \r\n,')
+                            if ',' in line:
+                                parts = [int(p) for p in line.split(',') if p.strip().isdigit()]
+                                if len(parts) >= 8:
+                                    self.latest_voltages = (np.array(parts, dtype=np.float64) * 3.3) / 4095.0
+                                    self.total_frames += 1
+                                    self.fps_counter += 1
+                                    self.latest_frame_idx = self.total_frames
+                    except Exception:
+                        pass
+
+                    # 2. Also support binary framed packets
                     self._parse_incoming_bytes(data)
             except Exception:
                 break
