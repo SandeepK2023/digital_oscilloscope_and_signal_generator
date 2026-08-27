@@ -1,0 +1,16 @@
+LTspice 24.1.7 for Windows
+Circuit: C:\Users\Ganesh\OneDrive\Desktop\digital_oscilloscope_and_signal_generator\analog_frontend\afe_ltspice.net
+Start Time: Thu Aug 27 07:21:51 2026
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 27
+method = modified trap
+Direct Newton iteration for .op point succeeded.
+Total elapsed time: 0.053 seconds.
+
+Files loaded:
+C:\Users\Ganesh\OneDrive\Desktop\digital_oscilloscope_and_signal_generator\analog_frontend\afe_ltspice.net
+C:\Users\Ganesh\AppData\Local\LTspice\lib\cmp\standard.dio
+C:\Users\Ganesh\AppData\Local\LTspice\lib\sub\UniversalOpAmp1.lib
+
