@@ -27,20 +27,27 @@ U1.18  PA8          -> Net: NC
 U1.19  PA9          -> Net: NC
 U1.20  PC6          -> Net: NC
 U1.21  PA10         -> Net: NC
-U1.22  PA11         -> Net: USB_DM          (To USB-C / Type-B D- through ESD)
-U1.23  PA12         -> Net: USB_DP          (To USB-C / Type-B D+ through ESD)
+U1.22  PA11         -> Net: USB_DM          (To USB connector D-)
+U1.23  PA12         -> Net: USB_DP          (To USB connector D+)
 U1.24  PA13         -> Net: SWDIO           (To SWD Connector Pin 2)
 U1.25  PA14         -> Net: SWCLK           (To SWD Connector Pin 3)
 U1.26  PA15         -> Net: NC
-U1.27  PB3          -> Net: SPI1_SCK        (To AD9833.7 & 74AHCT125.2 [1A])
-U1.28  PB4          -> Net: MAX_LOAD_3V3    (To 74AHCT125.5 [2A], R_PD: 10k to GND)
-U1.29  PB5          -> Net: SPI1_MOSI       (To AD9833.6 & 74AHCT125.9 [3A])
-U1.30  PB6          -> Net: I2C1_SCL        (To MCP23017_1.12 & MCP23017_2.12, Pull-up R: 4.7k to +3V3)
-U1.31  PB7          -> Net: I2C1_SDA        (To MCP23017_1.13 & MCP23017_2.13, Pull-up R: 4.7k to +3V3)
+U1.27  PB3          -> Net: SPI1_SCK        (To AD9833.7 SCLK & MAX7219.13 CLK)
+U1.28  PB4          -> Net: MAX_LOAD        (To MAX7219.12 LOAD/CS, R_PD: 10k to GND)
+U1.29  PB5          -> Net: SPI1_MOSI       (To AD9833.6 SDATA & MAX7219.1 DIN)
+U1.30  PB6          -> Net: I2C1_SCL        (To MCP23017_1.12 & MCP23017_2.12, Pull-up: 4.7k to +3V3)
+U1.31  PB7          -> Net: I2C1_SDA        (To MCP23017_1.13 & MCP23017_2.13, Pull-up: 4.7k to +3V3)
 U1.32  PB8          -> Net: NC
 
 --------------------------------------------------------------------------------
-2. SWD DEBUG HEADER (J1 - 1x5 2.54mm PIN HEADER)
+2. LINEAR REGULATOR (MCP1700 - TO-92: Package_TO_SOT_THT:TO-92_Inline)
+--------------------------------------------------------------------------------
+U_REG.1  GND        -> Net: GND
+U_REG.2  VIN        -> Net: +5V             (Input: 1uF ceramic to GND)
+U_REG.3  VOUT       -> Net: +3V3            (Output: 1uF to 4.7uF ceramic to GND)
+
+--------------------------------------------------------------------------------
+3. SWD DEBUG HEADER (J1 - 1x5 2.54mm PIN HEADER)
 --------------------------------------------------------------------------------
 J1.1   VTREF        -> Net: +3V3
 J1.2   SWDIO        -> Net: SWDIO (U1.24)
@@ -49,7 +56,7 @@ J1.4   GND          -> Net: GND
 J1.5   nRESET       -> Net: MCU_NRST (U1.6)
 
 --------------------------------------------------------------------------------
-3. AD9833 DIRECT DIGITAL SYNTHESIS (U2 - MSOP-10)
+4. AD9833 DIRECT DIGITAL SYNTHESIS (U2 - MSOP-10)
 --------------------------------------------------------------------------------
 U2.1   COMP         -> 10nF to Net: +3V3
 U2.2   VDD          -> Net: +3V3 (100nF + 10uF to AGND)
@@ -63,28 +70,15 @@ U2.9   AGND         -> Net: GND
 U2.10  VOUT         -> Net: AD9833_ANALOG_OUT (To OpAmp U5.3 IN+)
 
 --------------------------------------------------------------------------------
-4. LEVEL SHIFTER & DISPLAY CONTROLLER (74AHCT125 & MAX7219)
+5. DISPLAY DRIVER (MAX7219 - SOIC-24) DIRECT SPI CONTROL
 --------------------------------------------------------------------------------
-74AHCT125 (U3 - SOIC-14) Powered from +5V:
-U3.1   1OE          -> Net: GND
-U3.2   1A           -> Net: SPI1_SCK (U1.27)
-U3.3   1Y           -> Net: MAX_CLK_5V (To MAX7219.1)
-U3.4   2OE          -> Net: GND
-U3.5   2A           -> Net: MAX_LOAD_3V3 (U1.28)
-U3.6   2Y           -> Net: MAX_LOAD_5V (To MAX7219.12)
-U3.7   GND          -> Net: GND
-U3.8   3Y           -> Net: MAX_DIN_5V (To MAX7219.13)
-U3.9   3A           -> Net: SPI1_MOSI (U1.29)
-U3.10  3OE          -> Net: GND
-U3.14  VCC          -> Net: +5V (Decoupling: 100nF to GND)
-
-MAX7219 (U4 - SOIC-24) Powered from +5V:
-U4.19  V+           -> Net: +5V (Decoupling: 100nF + 10uF close to pin)
+U4.19  V+           -> Net: +5V (100nF ceramic + 10uF electrolytic locally)
 U4.4,9 GND          -> Net: GND
 U4.18  ISET         -> 10k Resistor to Net: +5V
-U4.1   DIN          -> Net: MAX_DIN_5V
-U4.12  LOAD/CS      -> Net: MAX_LOAD_5V
-U4.13  CLK          -> Net: MAX_CLK_5V
+U4.1   DIN          -> Net: SPI1_MOSI (U1.29)
+U4.12  LOAD/CS      -> Net: MAX_LOAD (U1.28)
+U4.13  CLK          -> Net: SPI1_SCK (U1.27)
+
 Digits:
 U4.2   DIG0         -> Digit 1 Common Cathode
 U4.11  DIG1         -> Digit 2 Common Cathode
@@ -94,13 +88,13 @@ U4.14(A), U4.16(B), U4.20(C), U4.23(D), U4.21(E), U4.15(F), U4.17(G), U4.22(DP)
 Connect directly to Digits 1-3 corresponding segment pins.
 
 --------------------------------------------------------------------------------
-5. ANALOG OUTPUT STAGE (TLV2372 - U5 - SOIC-8)
+6. ANALOG OUTPUT STAGE (TLV2372 - U5 - SOIC-8)
 --------------------------------------------------------------------------------
 Power:
 U5.8   V+           -> Net: +5V (100nF + 2.2uF to GND)
 U5.4   V-           -> Net: -5V (100nF + 2.2uF to GND)
 
-Summing Stage Channel A:
+Channel A (Summing Amplifier):
 U5.3   IN+ A        -> Net: AD9833_ANALOG_OUT (U2.10)
 U5.2   IN- A        -> Summing Node:
                        - 10k Resistor to U1.12 (PA5 / DAC_OFFSET)
@@ -110,10 +104,10 @@ U5.1   OUT A        -> Net: GEN_OUTPUT (To SPDT Switch Common)
 Channel B (Unused op-amp termination):
 U5.5   IN+ B        -> Net: GND
 U5.6   IN- B        -> Connected directly to U5.7 (OUT B)
-U5.7   OUT B        -> Loop to Pin 6
+U5.7   OUT B        -> Loop back to Pin 6
 
 --------------------------------------------------------------------------------
-6. MCP23017 #1 - BUTTONS & SYSTEM UI (U6 - SOIC-28)
+7. MCP23017 #1 - BUTTONS & SYSTEM UI (U6 - SOIC-28)
 --------------------------------------------------------------------------------
 Address & Control:
 A0, A1, A2 (Pins 15, 16, 17) -> Net: GND (I2C Addr: 0x20)
@@ -124,16 +118,19 @@ SCL, SDA (Pins 12, 13)       -> Net: I2C1_SCL, I2C1_SDA
 INTA (Pin 20)                -> Net: MCP_INTA (U1.1)
 
 I/O Mapping:
-GPA0 - GPA5 (Pins 21-26)     -> Push Buttons 1 to 6 (Other side to GND, MCU Pull-up enabled)
+GPA0 - GPA5 (Pins 21-26)     -> Push Buttons 1 to 6 (Other pin to GND, firmware GPPU enabled)
 GPA6 (Pin 27)                -> 1k Resistor -> LTP-537 Pin 10 (DP)
-GPA7 (Pin 28)                -> 100 Ohm to Q1 (2N7002 Gate)
-                                 (Gate has 100k pull-down to GND)
-                                 (Source to GND; Drain to LTP-537 Pin 18 [COM_K])
+GPA7 (Pin 28)                -> 1k Base Resistor -> Q1 Base (BC547 Pin 2)
 GPB0 - GPB3 (Pins 1-4)       -> 1k Resistors -> Status LEDs (FREQ, AMP, WAVE, OUT) -> GND
 GPB4 - GPB7 (Pins 5-8)       -> NC / Spare
 
+Common Cathode Driver (Q1 - BC547 - TO-92):
+Q1.1   Collector    -> Net: LTP_COM_K (To LTP-537 Pin 18)
+Q1.2   Base         -> Through 1k Resistor to MCP23017_1 Pin 28 (GPA7)
+Q1.3   Emitter      -> Net: GND
+
 --------------------------------------------------------------------------------
-7. MCP23017 #2 - 16-SEGMENT DISPLAY LTP-537 (U7 - SOIC-28)
+8. MCP23017 #2 - 16-SEGMENT DISPLAY LTP-537 (U7 - SOIC-28)
 --------------------------------------------------------------------------------
 Address & Control:
 A0 (Pin 15)                  -> Net: +3V3 (I2C Addr: 0x21)
@@ -143,7 +140,7 @@ VDD (Pin 9)                  -> Net: +3V3 (100nF bypass)
 VSS (Pin 10)                 -> Net: GND
 SCL, SDA (Pins 12, 13)       -> Net: I2C1_SCL, I2C1_SDA
 
-Segment Outputs (All driven through individual 1k Resistors):
+Segment Outputs (Driven through individual 1k Resistors):
 GPA0 (Pin 21) -> 1k -> LTP-537.2  (Seg A)
 GPA1 (Pin 22) -> 1k -> LTP-537.1  (Seg B)
 GPA2 (Pin 23) -> 1k -> LTP-537.16 (Seg C)
