@@ -1,0 +1,1230 @@
+FINAL SIGNAL GENERATOR HARDWARE CONNECTION LIST
+STM32G0B1KET6 REVISION
+============================================================
+
+MCU:
+STM32G0B1KET6
+Package: LQFP32, 7 mm x 7 mm
+Supply: +3.3 V
+
+DESIGN INTENT
+============================================================
+
+The previous ATmega328P pin names are NOT carried over to the STM32.
+The STM32G0B1KET6 is given a fresh pin allocation.
+
+The following STM32 resources are deliberately reserved:
+
+- USB: PA11 = USB_DM, PA12 = USB_DP
+- DAC1 / DAC1_OUT1: PA4 is left unused/reserved
+- ADC-capable inputs: kept available wherever practical
+- DAC2: PA5 = DAC1_OUT2 is used for DC-offset generation
+- SWD: PA13 = SWDIO, PA14 = SWCLK
+
+Important:
+On STM32G0B1, the DAC is one peripheral with two channels. Channel 2 output is
+DAC1_OUT2 on PA5. There is not a separately named "DAC2" peripheral.
+
+
+============================================================
+1. STM32G0B1KET6 PHYSICAL PIN REFERENCE
+============================================================
+
+LQFP32 GP version:
+
+Pin 1  -> PB9
+Pin 2  -> PC14 / OSC32_IN
+Pin 3  -> PC15 / OSC32_OUT
+Pin 4  -> VDD / VDDA
+Pin 5  -> VSS / VSSA
+Pin 6  -> PF2 / NRST
+Pin 7  -> PA0
+Pin 8  -> PA1
+Pin 9  -> PA2
+Pin 10 -> PA3
+Pin 11 -> PA4
+Pin 12 -> PA5
+Pin 13 -> PA6
+Pin 14 -> PA7
+Pin 15 -> PB0
+Pin 16 -> PB1
+Pin 17 -> PB2
+Pin 18 -> PA8
+Pin 19 -> PA9
+Pin 20 -> PC6
+Pin 21 -> PA10
+Pin 22 -> PA11 / USB_DM
+Pin 23 -> PA12 / USB_DP
+Pin 24 -> PA13 / SWDIO
+Pin 25 -> PA14 / SWCLK / BOOT0
+Pin 26 -> PA15
+Pin 27 -> PB3
+Pin 28 -> PB4
+Pin 29 -> PB5
+Pin 30 -> PB6
+Pin 31 -> PB7
+Pin 32 -> PB8
+
+The exact purchased device marking is STM32G0B1KET6, GP version.
+Do not use the N-variant pinout for this PCB.
+
+
+============================================================
+2. STM32 POWER / DECOUPLING
+============================================================
+
+Pin 4 VDD/VDDA -> +3.3V
+Pin 5 VSS/VSSA -> GND
+
+Place close to MCU:
+
+VDD/VDDA -> 100nF ceramic -> GND
+
+Also place:
+
++3.3V -> 1uF to 4.7uF bulk capacitor -> GND
+
+Use a short, low-inductance connection between the MCU supply pin and
+the 100nF capacitor.
+
+VREF+:
+For the normal STM32G0B1 internal-reference configuration, follow the
+selected STM32 reference design and CubeMX configuration. Do not assume
+an external VREF+ pin exists on this 32-pin package.
+
+VBAT:
+Pin is not present as a separate pin on this LQFP32 variant. RTC/backup
+requirements must therefore follow the selected device power scheme.
+
+
+============================================================
+3. STM32 RESET / BOOT / SWD
+============================================================
+
+RESET:
+Pin 6 PF2/NRST -> 10k resistor -> +3.3V
+
+Optional manual reset:
+NRST -> push button -> GND
+
+SWD programming/debug connector:
+
+PA13 / pin 24 -> SWDIO
+PA14 / pin 25 -> SWCLK
++3.3V -> debugger VTREF
+GND -> debugger GND
+
+Recommended:
+NRST -> optional SWD connector reset pin
+
+BOOT0:
+PA14 also carries BOOT0 functionality on this device.
+Do not add a permanent external connection that prevents SWD/programming.
+Use the STM32G0 boot-option procedure appropriate to the selected firmware.
+
+
+============================================================
+4. CLOCK
+============================================================
+
+No external HSE crystal is required for the basic design.
+
+Use the STM32 internal clock system unless a specific external oscillator is
+required by the final application.
+
+This also avoids consuming GPIOs and simplifies the LQFP32 PCB.
+
+For USB operation, configure the STM32G0B1 USB clock according to ST's
+clock requirements. The device supports crystal-less USB operation in the
+appropriate USB device configuration.
+
+PA0, PA1, PA2, PA3, PA6, PA7, PB0, PB1 remain available as
+ADC-capable/reserved analog resources and are not assigned to the digital UI.
+
+
+============================================================
+5. USB
+============================================================
+
+RESERVED AND NOT USED FOR OTHER FUNCTIONS:
+
+PA11 / pin 22 -> USB_DM
+PA12 / pin 23 -> USB_DP
+
+USB connector:
+USB D- -> PA11 / USB_DM
+USB D+ -> PA12 / USB_DP
+USB GND -> GND
+
+Keep USB differential routing short and matched.
+
+Place USB ESD protection close to the connector if the connector is externally
+accessible.
+
+Do not assign PA11/PA12 to GPIO, buttons, LEDs, or display functions.
+
+
+============================================================
+6. ADC-RESERVED PINS
+============================================================
+
+The following ADC-capable MCU pins are deliberately left available:
+
+PA0
+PA1
+PA2
+PA3
+PA6
+PA7
+PB0
+PB1
+
+PA5 is also ADC-capable, but it is intentionally used as DAC channel 2
+(DAC1_OUT2) for the DC-offset function.
+
+Do not use the above reserved ADC pins for buttons/LEDs simply to make routing
+easier unless the ADC requirement is permanently removed.
+
+
+============================================================
+7. DAC CHANNEL 2 - DC OFFSET
+============================================================
+
+USE:
+PA5 / physical pin 12
+
+MCU peripheral function:
+DAC1_OUT2
+
+Signal:
+STM32 PA5 / DAC1_OUT2
+    ->
+10k resistor
+    ->
+TLV2372 pin 2 (IN-)
+
+This is the dedicated DC-offset control path.
+
+DAC resolution:
+12-bit.
+
+DAC code:
+0       -> approximately 0 V
+4095    -> approximately 3.3 V
+2048    -> approximately 1.65 V
+
+DAC1_OUT1:
+PA4 / physical pin 11
+is RESERVED / NC for future use.
+
+Do not connect PA4 to the analog offset network.
+
+
+============================================================
+8. DAC OFFSET FILTERING
+============================================================
+
+The DAC output itself is DC and does not need the PWM RC filtering used in
+the previous ATmega PWM implementation.
+
+Therefore:
+
+STM32 DAC1_OUT2 (PA5)
+    -> 10k
+    -> TLV2372 pin 2
+
+No PWM smoothing RC is required when the actual STM32 DAC channel is used.
+
+Optional noise-filter capacitor:
+A small capacitor from the DAC-side node to GND may be fitted only after
+checking the DAC output settling/load requirement and the TLV2372 summing-node
+stability.
+
+Do NOT place a large capacitor directly on the TLV2372 inverting/summing node
+without an analog stability check.
+
+
+============================================================
+9. I2C BUS
+============================================================
+
+Use I2C1 because the selected pins are convenient and the ADC-reserved pins
+remain free.
+
+PB6 / pin 30 -> I2C1_SCL
+PB7 / pin 31 -> I2C1_SDA
+
+Shared bus:
+
+PB6 / SCL
+   |
+   +---- MCP23017 #1
+   |
+   +---- MCP23017 #2
+
+PB7 / SDA
+   |
+   +---- MCP23017 #1
+   |
+   +---- MCP23017 #2
+
+Pull-ups:
+
+SDA -> 4.7k resistor -> +3.3V
+SCL -> 4.7k resistor -> +3.3V
+
+Only ONE pull-up pair is required for the whole I2C bus.
+
+Both MCP23017 devices are powered from +3.3V so their I2C logic levels are
+directly compatible with the STM32.
+
+
+============================================================
+10. MCP23017 #1 - BUTTON CONTROLLER
+============================================================
+
+I2C address:
+A0 -> GND
+A1 -> GND
+A2 -> GND
+Address = 0x20
+
+Power:
+VDD -> +3.3V
+VSS -> GND
+
+RESET:
+RESET -> 10k -> +3.3V
+
+Decoupling:
+VDD -> 100nF ceramic -> GND
+
+INTERRUPT:
+INTA -> STM32 PB9 / pin 1
+INTA -> 4.7k resistor -> +3.3V
+
+Configure MCP23017 INTA as:
+- open-drain
+- active-low
+- interrupt-on-change
+
+STM32 PB9:
+GPIO input
+EXTI-capable
+falling-edge interrupt
+
+INTB:
+NC
+
+This arrangement lets the STM32 sleep/perform other work and react when a
+button state changes instead of continuously polling the MCP23017.
+
+
+============================================================
+11. BUTTON INPUTS
+============================================================
+
+Use the MCP23017 internal pull-ups.
+
+Button 1:
+MCP23017 GPA0 -> push button -> GND
+
+Button 2:
+MCP23017 GPA1 -> push button -> GND
+
+Button 3:
+MCP23017 GPA2 -> push button -> GND
+
+Button 4:
+MCP23017 GPA3 -> push button -> GND
+
+Button 5:
+MCP23017 GPA4 -> push button -> GND
+
+Button 6:
+MCP23017 GPA5 -> push button -> GND
+
+Configure all six pins:
+INPUT + PULL-UP
+
+Released = HIGH
+Pressed  = LOW
+
+External pull-up resistors are normally NOT required.
+
+Provide software debounce.
+
+For unusually long/noisy button wiring, footprints for optional 10k external
+pull-ups may be added, but they are not required for the normal PCB layout.
+
+
+============================================================
+12. MCP23017 #1 - DP AND COM_K CONTROL
+============================================================
+
+MCP23017 #1 pins remaining after six buttons:
+
+GPA6 -> LTP-537 DP control
+GPA7 -> LTP-537 COM_K control
+
+DP:
+
+GPA6 -> 1k resistor -> LTP-537 DP
+
+GPA6 HIGH -> DP ON
+GPA6 LOW  -> DP OFF
+
+COM_K:
+
+DO NOT connect LTP-537 COM_K directly to MCP23017.
+
+Use a low-side NMOS transistor:
+
+GPA7 -> 100 ohm -> MOSFET gate
+MOSFET gate -> 100k -> GND
+MOSFET source -> GND
+MOSFET drain -> LTP-537 COM_K
+
+Use a small logic-level N-MOSFET such as 2N7002, subject to the final
+display-current calculation.
+
+GPA7 HIGH -> COM_K enabled
+GPA7 LOW  -> COM_K disabled
+
+This prevents the total display current from flowing through the MCP23017 pin.
+
+
+============================================================
+13. MCP23017 #1 - STATUS LEDS
+============================================================
+
+Use GPB0-GPB3 for status indication:
+
+GPB0 -> 1k -> STATUS_FREQ LED -> GND
+GPB1 -> 1k -> STATUS_AMP  LED -> GND
+GPB2 -> 1k -> STATUS_WAVE LED -> GND
+GPB3 -> 1k -> STATUS_OUT  LED -> GND
+
+GPIO HIGH -> LED ON
+
+Use 1k LED resistors as the starting PCB value.
+
+GPB4-GPB7 remain spare.
+
+
+============================================================
+14. MCP23017 #2 - LTP-537 16-SEGMENT DISPLAY
+============================================================
+
+I2C address:
+A0 -> +3.3V
+A1 -> GND
+A2 -> GND
+Address = 0x21
+
+Power:
+VDD -> +3.3V
+VSS -> GND
+
+RESET:
+RESET -> 10k -> +3.3V
+
+INTA -> NC
+INTB -> NC
+
+Decoupling:
+VDD -> 100nF ceramic -> GND
+
+All 16 segment outputs are assigned to MCP23017 #2.
+
+
+============================================================
+15. LTP-537 ACTUAL SEGMENT PINOUT
+============================================================
+
+Use the actual segment names, not the previous artificial A-P-only labeling.
+
+LTP-537:
+
+Pin 1  = B
+Pin 2  = A
+Pin 3  = M
+Pin 4  = K
+Pin 5  = H
+Pin 6  = G
+Pin 7  = T
+Pin 8  = F
+Pin 9  = E
+Pin 10 = DP
+Pin 11 = S
+Pin 12 = R
+Pin 13 = D
+Pin 14 = U
+Pin 15 = P
+Pin 16 = C
+Pin 17 = N
+Pin 18 = COM_K
+
+Type:
+Common cathode.
+
+Do not substitute the common-anode LTP-587 wiring.
+
+
+============================================================
+16. MCP23017 #2 -> LTP-537 SEGMENT MAPPING
+============================================================
+
+Requested segment order:
+
+GPA0 -> 1k -> A  (LTP-537 pin 2)
+GPA1 -> 1k -> B  (pin 1)
+GPA2 -> 1k -> C  (pin 16)
+GPA3 -> 1k -> D  (pin 13)
+GPA4 -> 1k -> G  (pin 6)
+GPA5 -> 1k -> H  (pin 5)
+GPA6 -> 1k -> U  (pin 14)
+GPA7 -> 1k -> K  (pin 4)
+
+GPB0 -> 1k -> N  (pin 17)
+GPB1 -> 1k -> M  (pin 3)
+GPB2 -> 1k -> P  (pin 15)
+GPB3 -> 1k -> S  (pin 11)
+GPB4 -> 1k -> T  (pin 7)
+GPB5 -> 1k -> R  (pin 12)
+GPB6 -> 1k -> F  (pin 8)
+GPB7 -> 1k -> E  (pin 9)
+
+DP is NOT on MCP23017 #2.
+DP is handled by MCP23017 #1 GPA6.
+
+COM_K is NOT on MCP23017 #2.
+COM_K is handled by MCP23017 #1 GPA7 through the MOSFET driver.
+
+
+============================================================
+17. 16-SEGMENT LED RESISTORS
+============================================================
+
+Every segment gets an individual resistor.
+
+Starting value:
+1k ohm per segment
+
+DP also gets:
+1k ohm
+
+Do not replace the 16 individual resistors with one resistor in the common
+cathode line.
+
+The MCP23017 outputs provide static segment control; no multiplexing is used
+in this design.
+
+IMPORTANT:
+Final resistor selection should be verified against:
+- LTP-537 LED forward voltage
+- desired brightness
+- MCP23017 per-pin current
+- MCP23017 total-port/current limits
+
+
+============================================================
+18. AD9833 DIGITAL INTERFACE
+============================================================
+
+Use STM32 SPI1.
+
+The STM32 native SPI1 mapping selected:
+
+PB3 / pin 27 -> SPI1_SCK -> AD9833 SCLK
+PB5 / pin 29 -> SPI1_MOSI -> AD9833 SDATA
+
+Use:
+PB2 / pin 17 -> AD9833 FSYNC
+
+Therefore:
+
+STM32 PB3 -> AD9833 pin 7 SCLK
+STM32 PB5 -> AD9833 pin 6 SDATA
+STM32 PB2 -> AD9833 pin 8 FSYNC
+
+FSYNC is active LOW.
+
+SPI mode for AD9833:
+CPOL = 1
+CPHA = 0
+
+Data is captured by AD9833 on the falling SCLK edge.
+
+Keep FSYNC HIGH while idle.
+
+
+============================================================
+19. AD9833 POWER / DECOUPLING
+============================================================
+
+AD9833 VDD -> +3.3V
+AD9833 AGND -> GND
+AD9833 DGND -> GND
+
+VDD:
+100nF ceramic -> AGND
+10uF bulk capacitor -> AGND
+
+CAP/2.5V:
+100nF ceramic -> DGND
+
+COMP:
+10nF capacitor from COMP to VDD
+
+MCLK:
+Use the existing 25 MHz clock/reference source if retained by the final design.
+
+MCLK -> AD9833 pin 5
+
+VOUT -> analog conditioning -> TLV2372 pin 3 (+)
+
+The AD9833 contains the required internal output resistance; no extra load
+resistor is required merely to load VOUT.
+
+
+============================================================
+20. AD9833 -> TLV2372 ANALOG PATH
+============================================================
+
+Signal path:
+
+AD9833 VOUT
+      |
+      v
+(optional reconstruction / output filter)
+      |
+      v
+TLV2372 pin 3 (+)
+      |
+      v
+TLV2372 output
+      |
+      +------------------> SPDT common
+
+
+TLV2372 inverting node:
+
+TLV2372 output -> 20k -> TLV2372 pin 2 (-)
+
+STM32 DAC1_OUT2 PA5 -> 10k -> TLV2372 pin 2 (-)
+
+This is a weighted summing/non-inverting stage.
+
+
+============================================================
+21. TLV2372 IDEAL TRANSFER EQUATION
+============================================================
+
+With the stated 20k feedback and 10k DAC resistor:
+
+VOUT = 3 * VAD9833 - 2 * VDAC_OFFSET
+
+Therefore:
+
+Signal gain = +3
+
+DAC contribution = -2
+
+This means the DAC software mapping must account for the sign of the offset.
+
+A larger DAC voltage makes the TLV2372 output move in the negative direction.
+
+If firmware is intended to interpret "larger offset code = more positive output",
+the analog network must be inverted/rearranged or firmware must map the user
+command in the opposite direction.
+
+Do not assume the 20k/10k network provides independent positive DC offset.
+
+
+============================================================
+22. TLV2372 POWER
+============================================================
+
+TLV2372 standard dual-op-amp SOIC/MSOP/TSSOP pin functions:
+
+Pin 1 = OUT A
+Pin 2 = IN- A
+Pin 3 = IN+ A
+Pin 4 = V-
+Pin 5 = IN+ B
+Pin 6 = IN- B
+Pin 7 = OUT B
+Pin 8 = V+
+
+Use:
+
+TLV2372 pin 8 -> +5V
+TLV2372 pin 4 -> -5V
+
+GND = midpoint reference.
+
+Decoupling:
+
++5V -> 100nF -> GND
+-5V -> 100nF -> GND
+
+Also add approximately 1uF to 4.7uF bulk capacitance locally on the analog
+supply rails.
+
+Leave the unused second TLV2372 amplifier input/output in a defined,
+stable configuration according to the final analog schematic.
+Do not leave an unused op-amp input floating.
+
+
+============================================================
+23. TLV2372 SPDT OUTPUT SELECTION
+============================================================
+
+TLV2372 output -> SPDT common
+
+SPDT throw 1 -> BNC center pin
+SPDT throw 2 -> DSO circuit input
+
+BNC shield -> GND
+DSO signal ground/reference -> GND
+
+The switch therefore selects:
+
+Position 1 = Generator output -> BNC
+Position 2 = Generator output -> internal DSO input
+
+
+============================================================
+24. MAX7219 - THREE 7-SEGMENT DIGITS
+============================================================
+
+Use SPI control from the STM32.
+
+Selected STM32 pins:
+
+PB3 / pin 27 -> SPI1_SCK
+PB5 / pin 29 -> SPI1_MOSI
+PB4 / pin 28 -> MAX7219 LOAD/CS
+
+PB4 is a normal GPIO used as the MAX7219 chip-select/load signal.
+
+Therefore:
+
+STM32 PB3 -> level shifter -> MAX7219 CLK
+STM32 PB5 -> level shifter -> MAX7219 DIN
+STM32 PB4 -> level shifter -> MAX7219 LOAD/CS
+
+
+============================================================
+25. MAX7219 3.3V -> 5V LEVEL SHIFTING
+============================================================
+
+MAX7219 is powered from +5V.
+
+Use a 74AHCT125 powered from +5V.
+
+Connections:
+
+STM32 PB3 -> 74AHCT125 -> MAX7219 CLK
+STM32 PB5 -> 74AHCT125 -> MAX7219 DIN
+STM32 PB4 -> 74AHCT125 -> MAX7219 LOAD
+
+74AHCT125:
+VCC -> +5V
+GND -> GND
+
+Decoupling:
+100nF ceramic close to 74AHCT125 VCC/GND
+
+Use the AHCT family because the STM32 3.3V logic can be recognized by
+5V-powered TTL-input thresholds.
+
+Do not rely on a direct STM32 3.3V -> MAX7219 5V logic connection without
+checking the logic-high specification.
+
+
+============================================================
+26. MAX7219 POWER / ISET
+============================================================
+
+MAX7219 V+ -> +5V
+MAX7219 GND -> GND
+
+ISET -> 10k resistor -> +5V
+
+Local supply decoupling:
+
++5V -> 100nF ceramic -> GND
++5V -> 10uF electrolytic -> GND
+
+Place both capacitors close to MAX7219.
+
+The final current/brightness should be checked against the display's segment
+rating and the MAX7219 current setting.
+
+
+============================================================
+27. MAX7219 THREE-DIGIT CONNECTION
+============================================================
+
+MAX7219 SEG A -> digit 1/2/3 segment A
+MAX7219 SEG B -> digit 1/2/3 segment B
+MAX7219 SEG C -> digit 1/2/3 segment C
+MAX7219 SEG D -> digit 1/2/3 segment D
+MAX7219 SEG E -> digit 1/2/3 segment E
+MAX7219 SEG F -> digit 1/2/3 segment F
+MAX7219 SEG G -> digit 1/2/3 segment G
+MAX7219 SEG DP -> digit decimal points as required
+
+DIG0 -> digit 1 common cathode
+DIG1 -> digit 2 common cathode
+DIG2 -> digit 3 common cathode
+
+DIG3-DIG7 -> NC
+
+The MAX7219 provides the multiplexing internally.
+
+
+============================================================
+28. MAX7219 CONTROL DEFAULTS
+============================================================
+
+During STM32 reset, the GPIOs may not yet be actively driven.
+
+Ensure MAX7219 LOAD remains inactive until firmware initializes SPI.
+
+Recommended:
+
+STM32 PB4 / LOAD control
+    -> weak pulldown approximately 10k
+    -> GND
+
+Place the pulldown on the STM32/74AHCT125 input-side control node so the
+level-shifter input has a defined startup state.
+
+CLK and DIN may remain without external pull resistors unless bench testing
+shows startup noise problems.
+
+Keep SPI traces away from the AD9833 VOUT / TLV2372 analog path.
+
+
+============================================================
+29. STM32 PIN ALLOCATION - FINAL
+============================================================
+
+SUPPLY / SPECIAL
+----------------
+Pin 4  VDD/VDDA   -> +3.3V
+Pin 5  VSS/VSSA   -> GND
+Pin 6  PF2/NRST   -> RESET
+Pin 22 PA11       -> USB_DM
+Pin 23 PA12       -> USB_DP
+Pin 24 PA13       -> SWDIO
+Pin 25 PA14       -> SWCLK / BOOT0
+Pin 11 PA4        -> RESERVED / DAC1_OUT1 left unused
+Pin 12 PA5        -> DAC1_OUT2 -> 10k -> TLV2372 pin 2 (-)
+
+AD9833
+------
+Pin 17 PB2       -> AD9833 FSYNC
+Pin 27 PB3       -> AD9833 SCLK
+Pin 29 PB5       -> AD9833 SDATA
+
+MAX7219
+-------
+Pin 27 PB3       -> 74AHCT125 -> CLK
+Pin 29 PB5       -> 74AHCT125 -> DIN
+Pin 28 PB4       -> 74AHCT125 -> LOAD/CS
+
+I2C
+---
+Pin 30 PB6       -> I2C1_SCL
+Pin 31 PB7       -> I2C1_SDA
+
+MCP23017 #1 INTERRUPT
+---------------------
+Pin 1 PB9        <- MCP23017 #1 INTA
+
+BUTTONS / UI DIRECTLY ON STM32
+-------------------------------
+No direct STM32 button pins are required.
+All six buttons are connected to MCP23017 #1.
+
+STATUS
+------
+No direct STM32 status LEDs are required.
+Four status LEDs are on MCP23017 #1 GPB0-GPB3.
+
+AVAILABLE / RESERVED
+--------------------
+PA0, PA1, PA2, PA3 -> ADC-capable, reserved
+PA6, PA7            -> ADC-capable, reserved
+PB0, PB1            -> ADC-capable, reserved
+PB8                 -> spare GPIO
+PA8                 -> spare GPIO
+PA9                 -> spare GPIO
+PA10                -> spare GPIO
+PA15                -> spare GPIO
+PD0-PD3             -> NOT PRESENT on the GP LQFP32 package; do not use
+
+
+============================================================
+30. STM32 LQFP32 PINS LEFT UNUSED / RESERVED
+============================================================
+
+PA0, PA1, PA2, PA3:
+ADC resources reserved.
+
+PA4:
+DAC1_OUT1 reserved.
+
+PA6, PA7:
+ADC resources reserved.
+
+PB0, PB1:
+ADC resources reserved.
+
+PB8:
+Spare GPIO.
+
+PA8:
+Spare GPIO.
+
+PA9:
+Spare GPIO.
+
+PA10:
+Spare GPIO.
+
+PA15:
+Spare GPIO.
+
+PC14/PC15:
+LSE pins reserved unless the low-speed oscillator is intentionally used.
+
+USB PA11/PA12:
+Reserved for USB.
+
+PA13/PA14:
+Reserved for SWD/programming.
+
+
+============================================================
+31. WHY PB3/PB5 ARE USED IN THIS STM32 DESIGN
+============================================================
+
+The ATmega pins D11/D13 were only relevant to the old ATmega design.
+
+They are NOT copied as numeric pin identities.
+
+For STM32G0B1KET6, PB3 and PB5 provide the convenient SPI1 SCK and SPI1 MOSI
+functions required by this design.
+
+Therefore the new logical interface is:
+
+PB3 = SPI1_SCK
+PB5 = SPI1_MOSI
+PB4 = MAX7219 LOAD
+PB2 = AD9833 FSYNC
+
+
+============================================================
+32. IMPORTANT CHANGE FROM THE PREVIOUS REVISION
+============================================================
+
+The previous revision incorrectly retained PD4 for MAX7219 LOAD.
+
+STM32G0B1KET6 in the GP LQFP32 package does NOT provide PD4.
+
+Corrected allocation:
+
+PB4 -> MAX7219 LOAD/CS
+
+Do not place a PD4 net on the STM32G0B1KET6 PCB.
+
+
+============================================================
+33. OVERALL SIGNAL GENERATOR ARCHITECTURE
+============================================================
+
+                           STM32G0B1KET6
+                      +----------------------+
+                      |                      |
+ USB <----------------| PA11/PA12           |
+                      |                      |
+ SWD <----------------| PA13/PA14           |
+                      |                      |
+ DAC CH2 ------------>| PA5                 |
+                      |                      |
+ PB2 ---------------->| AD9833 FSYNC        |
+ PB3 ---------------->| SPI1_SCK------------+----> AD9833 SCLK
+                      |                      |
+ PB5 ---------------->| SPI1_MOSI-----------+----> AD9833 SDATA
+                      |                      |
+ PB4 ---------------->| MAX7219 LOAD         |
+                      |                      |
+ PB6 <--------------->| I2C1_SCL             |
+ PB7 <--------------->| I2C1_SDA             |
+                      |                      |
+ PB9 <----------------| MCP23017 #1 INTA     |
+                      +----------+-----------+
+                                 |
+                         +-------+-------+
+                         |               |
+                    MCP23017 #1     MCP23017 #2
+                       0x20             0x21
+                         |               |
+               +---------+-------+   16 display
+               |         |       |    segments
+             buttons    DP      COM_K
+                       |        |
+                       |      NMOS
+                       |        |
+                       |       GND
+                       |
+                     LTP-537
+
+
+AD9833 VOUT
+    |
+    v
+TLV2372 pin 3 (+)
+    |
+    +-----------------------+
+    |                       |
+  20k                     TLV2372
+    |                     output
+pin 2 (-)                    |
+    ^                        v
+    |                       SPDT
+   10k                    /      \
+    |                   BNC       DSO
+    |
+ STM32 DAC1_OUT2
+
+
+STM32 PB3/PB5/PB4
+       |
+       v
+   74AHCT125
+       |
+       v
+    MAX7219
+       |
+       v
+  3 x 7-segment digits
+
+
+============================================================
+34. COMPLETE POWER RAIL SUMMARY
+============================================================
+
++3.3V DOMAIN
+------------
+STM32G0B1KET6
+MCP23017 #1
+MCP23017 #2
+AD9833
+STM32 DAC output
+74AHCT125 INPUT side
+
++5V DOMAIN
+----------
+MAX7219
+74AHCT125 VCC
+TLV2372 V+
+
+-5V DOMAIN
+----------
+TLV2372 V-
+
+GND
+---
+All blocks use the common system ground/reference unless the final analog
+ground strategy is deliberately changed.
+
+
+============================================================
+35. CAPACITOR / RESISTOR SUMMARY
+============================================================
+
+STM32:
+100nF near VDD/VDDA
+1uF-4.7uF local bulk
+
+STM32 RESET:
+10k pull-up to +3.3V
+
+I2C:
+4.7k SDA pull-up to +3.3V
+4.7k SCL pull-up to +3.3V
+
+MCP23017 #1:
+100nF VDD bypass
+10k RESET pull-up
+4.7k INTA pull-up
+internal button pull-ups
+optional 10k external button pull-up footprints
+
+MCP23017 #2:
+100nF VDD bypass
+10k RESET pull-up
+
+LTP-537:
+1k for each of 16 segments
+1k for DP
+100 ohm MOSFET gate resistor
+100k MOSFET gate pulldown
+
+AD9833:
+100nF + 10uF VDD decoupling
+100nF CAP/2.5V capacitor
+10nF COMP capacitor to VDD
+
+TLV2372:
+100nF on +5V rail
+100nF on -5V rail
+1uF-4.7uF local bulk per analog rail
+20k feedback
+10k DAC injection
+
+MAX7219:
+10k ISET
+100nF + 10uF supply decoupling
+
+74AHCT125:
+100nF supply decoupling
+
+MAX7219 LOAD:
+10k pulldown at level-shifter input side
+
+
+============================================================
+36. CRITICAL PCB DESIGN RULES
+============================================================
+
+1. Keep the AD9833 VOUT -> TLV2372 path physically short.
+
+2. Keep MAX7219 LED-current return paths away from the AD9833/TLV2372 analog
+   ground/reference routing.
+
+3. Keep SPI clock/data traces away from the TLV2372 summing node.
+
+4. Put all IC 100nF capacitors close to their respective power pins.
+
+5. Give the MAX7219 its own local 100nF + 10uF decoupling.
+
+6. Use one solid low-impedance ground plane where practical, while controlling
+   high-current digital return paths.
+
+7. Do not route USB D+/D- through the analog section.
+
+8. Keep SWD header accessible after PCB assembly.
+
+9. Keep PA0-PA3, PA6-PA7, PB0-PB1 available if the DSO ADC requirements will
+   later use the MCU ADC.
+
+10. Do not use PA4 because DAC1_OUT1 is intentionally reserved.
+
+11. Do not use PA11/PA12 because USB is intentionally reserved.
+
+12. Do not use PA13/PA14 for ordinary GPIO because SWD/programming is reserved.
+
+
+============================================================
+37. FINAL VERIFICATION BEFORE PCB ORDER
+============================================================
+
+[ ] Exact MCU confirmed: STM32G0B1KET6, LQFP32 GP version.
+
+[ ] PB3 is configured as SPI1_SCK.
+
+[ ] PB5 is configured as SPI1_MOSI.
+
+[ ] PB4 is configured as MAX7219 LOAD/CS GPIO.
+
+[ ] PB2 is configured as AD9833 FSYNC GPIO.
+
+[ ] PB6/PB7 are configured as I2C1_SCL/I2C1_SDA.
+
+[ ] PB9 is configured as EXTI input from MCP23017 #1 INTA.
+
+[ ] PA5 is configured as DAC1_OUT2 and routed through 10k to TLV2372 pin 2.
+
+[ ] PA4 remains unused/reserved.
+
+[ ] PA11/PA12 are routed only to USB.
+
+[ ] SWD PA13/PA14 remains accessible.
+
+[ ] ADC-capable pins are not consumed by unnecessary UI functions.
+
+[ ] MCP23017 #1 = 0x20.
+
+[ ] MCP23017 #2 = 0x21.
+
+[ ] MCP23017 #1 button inputs use internal pull-ups.
+
+[ ] MCP23017 #1 INTA has a 4.7k pull-up to +3.3V.
+
+[ ] LTP-537 is confirmed as the common-cathode part actually purchased.
+
+[ ] LTP-537 physical pin numbers are checked against the exact manufacturer
+    suffix/datasheet before PCB order.
+
+[ ] LTP-537 DP uses its own 1k resistor.
+
+[ ] LTP-537 COM_K uses the NMOS low-side driver.
+
+[ ] MAX7219 receives 5V logic through 74AHCT125.
+
+[ ] MAX7219 ISET resistor is fitted.
+
+[ ] MAX7219 has 100nF + 10uF local supply bypassing.
+
+[ ] AD9833 has 100nF + 10uF VDD decoupling.
+
+[ ] AD9833 CAP/2.5V has 100nF.
+
+[ ] AD9833 COMP has the required 10nF capacitor to VDD.
+
+[ ] TLV2372 +5V/-5V supplies are verified.
+
+[ ] TLV2372 unused amplifier is terminated in a defined stable configuration.
+
+[ ] SPDT switch rating is appropriate for the generator output bandwidth and
+    amplitude.
+
+[ ] The DAC offset transfer equation is included in firmware.
+
+[ ] The final analog output range does not exceed TLV2372 output/input limits.
+
+[ ] Final schematic ERC and PCB DRC are clean.
+
+
+============================================================
+38. FINAL DIFFERENCE FROM ATMEGA DESIGN
+============================================================
+
+OLD ATMEGA:
+D11/PB3 = MOSI
+D13/PB5 = SCK
+D9/PB1  = AD9833 FSYNC
+D10/PB2 = MAX7219 LOAD
+
+NEW STM32G0B1KET6:
+PB3 = SPI1_SCK
+PB5 = SPI1_MOSI
+PB2 = AD9833 FSYNC
+PB4 = MAX7219 LOAD/CS
+PA5 = DAC1_OUT2 for DC offset
+PB6/PB7 = I2C1
+PB9 = MCP23017 #1 INTA
+PA11/PA12 = USB
+PA13/PA14 = SWD
+PA4 = DAC1_OUT1 reserved
+ADC-capable pins = reserved wherever practical
+
+This mapping is intentionally redesigned around the STM32G0B1KET6
+peripheral/pin capabilities rather than copying ATmega numbering.
