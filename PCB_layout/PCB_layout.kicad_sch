@@ -8383,7 +8383,7 @@
 		(uuid "02085b14-5478-4b33-a023-6d5745380ccc")
 	)
 	(junction
-		(at 50.8 270.51)
+		(at 68.58 278.13)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "051531a5-2fab-48ae-9069-eaa60f17ba20")
@@ -8755,7 +8755,7 @@
 		(uuid "ef1f05d0-e68c-49c6-8f78-34d446ea89f4")
 	)
 	(junction
-		(at 81.28 270.51)
+		(at 99.06 278.13)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ef75672e-d562-4ebc-b134-efbf9b7dca74")
@@ -8791,10 +8791,6 @@
 		(uuid "febb1114-29a8-40d7-b3fb-9b6f8c24ee8e")
 	)
 	(no_connect
-		(at 191.77 191.77)
-		(uuid "608edea2-a98b-484c-a1a0-be05bbdb2f0b")
-	)
-	(no_connect
 		(at 297.18 142.24)
 		(uuid "6a9bab40-d5bb-43ff-8594-d90e2bf31ad3")
 	)
@@ -8803,16 +8799,8 @@
 		(uuid "6c255401-6e7e-4cbe-af9b-4dd15cb2cb52")
 	)
 	(no_connect
-		(at 227.33 194.31)
-		(uuid "8f8e5f43-d65d-420b-a473-c3bfaa6db3bd")
-	)
-	(no_connect
 		(at 337.82 57.15)
 		(uuid "9a9d5596-c443-4b6b-8e55-02b49196db6f")
-	)
-	(no_connect
-		(at 227.33 196.85)
-		(uuid "a1344a20-0d4c-4352-a071-3a383b020ee7")
 	)
 	(no_connect
 		(at 297.18 134.62)
@@ -9368,7 +9356,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 270.51) (xy 50.8 271.78)
+			(xy 68.58 278.13) (xy 68.58 279.4)
 		)
 		(stroke
 			(width 0)
@@ -10248,7 +10236,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 270.51) (xy 50.8 270.51)
+			(xy 38.1 278.13) (xy 68.58 278.13)
 		)
 		(stroke
 			(width 0)
@@ -10438,7 +10426,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 267.97) (xy 50.8 270.51)
+			(xy 68.58 275.59) (xy 68.58 278.13)
 		)
 		(stroke
 			(width 0)
@@ -11058,7 +11046,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 270.51) (xy 81.28 270.51)
+			(xy 68.58 278.13) (xy 99.06 278.13)
 		)
 		(stroke
 			(width 0)
@@ -11118,7 +11106,7 @@
 	)
 	(wire
 		(pts
-			(xy 110.49 270.51) (xy 110.49 267.97)
+			(xy 128.27 278.13) (xy 128.27 275.59)
 		)
 		(stroke
 			(width 0)
@@ -11868,6 +11856,16 @@
 	)
 	(wire
 		(pts
+			(xy 227.33 194.31) (xy 231.14 194.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0cd2dc3-22db-4d15-ab74-6c0af16ba4b5")
+	)
+	(wire
+		(pts
 			(xy 264.16 48.26) (xy 264.16 39.37)
 		)
 		(stroke
@@ -12278,6 +12276,16 @@
 	)
 	(wire
 		(pts
+			(xy 177.8 191.77) (xy 191.77 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc3a7a56-06f0-4e35-98ed-0191b117ee06")
+	)
+	(wire
+		(pts
 			(xy 332.74 134.62) (xy 332.74 146.05)
 		)
 		(stroke
@@ -12335,6 +12343,16 @@
 			(type default)
 		)
 		(uuid "d063c8b8-1ac9-473a-a14d-bf05c1946bdf")
+	)
+	(wire
+		(pts
+			(xy 227.33 196.85) (xy 231.14 196.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d083dbc4-4a51-46bc-9927-4252b82a48dd")
 	)
 	(wire
 		(pts
@@ -12418,7 +12436,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 267.97) (xy 20.32 270.51)
+			(xy 38.1 275.59) (xy 38.1 278.13)
 		)
 		(stroke
 			(width 0)
@@ -12588,7 +12606,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 270.51) (xy 110.49 270.51)
+			(xy 99.06 278.13) (xy 128.27 278.13)
 		)
 		(stroke
 			(width 0)
@@ -13068,7 +13086,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 267.97) (xy 81.28 270.51)
+			(xy 99.06 275.59) (xy 99.06 278.13)
 		)
 		(stroke
 			(width 0)
@@ -13145,6 +13163,16 @@
 			(justify left bottom)
 		)
 		(uuid "00e5f727-0a5b-474b-bc63-5ca9d007b718")
+	)
+	(label "buff_in"
+		(at 62.23 203.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "044026b9-ca66-4758-a16c-050a38784386")
 	)
 	(label "n5v"
 		(at 247.65 219.71 0)
@@ -13235,6 +13263,16 @@
 			(justify left bottom)
 		)
 		(uuid "37d34990-3eb2-4550-bc02-411de9319abc")
+	)
+	(label "ADC_IN"
+		(at 231.14 196.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "38541297-7c28-4686-ad8e-24476d41c7ae")
 	)
 	(label "3v3"
 		(at 252.73 127 0)
@@ -13355,6 +13393,16 @@
 			(justify left bottom)
 		)
 		(uuid "60d2706a-85fd-4351-b638-39844c47276e")
+	)
+	(label "ADC_IN"
+		(at 177.8 191.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "653183dc-d899-4d9a-8970-4c3883dac573")
 	)
 	(label "3v3"
 		(at 341.63 77.47 90)
@@ -13696,15 +13744,15 @@
 		)
 		(uuid "f6ea37b1-18c3-40ca-84c4-b5399f79c864")
 	)
-	(label "ADC_IN"
-		(at 62.23 203.2 0)
+	(label "buff_in"
+		(at 231.14 194.31 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "fd611970-f819-4ea3-9ab4-ffc83aa91698")
+		(uuid "fea411f9-b55b-49e8-b4d5-5594c25ba6b5")
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x05_Pin")
@@ -13966,7 +14014,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
-		(at 50.8 265.43 0)
+		(at 68.58 273.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim yes)
@@ -13977,7 +14025,7 @@
 		(fields_autoplaced yes)
 		(uuid "0858f75b-030c-4b99-b701-10ca17985503")
 		(property "Reference" "H2"
-			(at 53.34 262.8899 0)
+			(at 71.12 270.5099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13988,7 +14036,7 @@
 			)
 		)
 		(property "Value" "MountingHole_Pad"
-			(at 53.34 265.4299 0)
+			(at 71.12 273.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13999,7 +14047,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_2.5mm_Pad"
-			(at 50.8 265.43 0)
+			(at 68.58 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14009,7 +14057,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 265.43 0)
+			(at 68.58 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14020,7 +14068,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole with connection"
-			(at 50.8 265.43 0)
+			(at 68.58 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17655,7 +17703,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
-		(at 20.32 265.43 0)
+		(at 38.1 273.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim yes)
@@ -17666,7 +17714,7 @@
 		(fields_autoplaced yes)
 		(uuid "61e00e9d-b1bf-4015-8e25-12de6a64dd49")
 		(property "Reference" "H1"
-			(at 22.86 262.8899 0)
+			(at 40.64 270.5099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17677,7 +17725,7 @@
 			)
 		)
 		(property "Value" "MountingHole_Pad"
-			(at 22.86 265.4299 0)
+			(at 40.64 273.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17688,7 +17736,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_2.5mm_Pad"
-			(at 20.32 265.43 0)
+			(at 38.1 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17698,7 +17746,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 265.43 0)
+			(at 38.1 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17709,7 +17757,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole with connection"
-			(at 20.32 265.43 0)
+			(at 38.1 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19285,7 +19333,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 50.8 271.78 0)
+		(at 68.58 279.4 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19296,7 +19344,7 @@
 		(fields_autoplaced yes)
 		(uuid "a8ec6e27-2e18-47eb-8fc8-5e9f5cd25ad9")
 		(property "Reference" "#PWR021"
-			(at 50.8 278.13 0)
+			(at 68.58 285.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19307,7 +19355,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 50.8 276.86 0)
+			(at 68.58 284.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19317,7 +19365,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 50.8 271.78 0)
+			(at 68.58 279.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19328,7 +19376,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 50.8 271.78 0)
+			(at 68.58 279.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19339,7 +19387,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 50.8 271.78 0)
+			(at 68.58 279.4 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21956,7 +22004,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
-		(at 81.28 265.43 0)
+		(at 99.06 273.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim yes)
@@ -21966,7 +22014,7 @@
 		(dnp no)
 		(uuid "dc693787-9981-4cc8-b9d5-67d8866ed1f2")
 		(property "Reference" "H3"
-			(at 43.18 261.6199 0)
+			(at 60.96 269.2399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21977,7 +22025,7 @@
 			)
 		)
 		(property "Value" "MountingHole_Pad"
-			(at 83.82 265.4299 0)
+			(at 101.6 273.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21988,7 +22036,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_2.5mm_Pad"
-			(at 81.28 265.43 0)
+			(at 99.06 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21998,7 +22046,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 81.28 265.43 0)
+			(at 99.06 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22009,7 +22057,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole with connection"
-			(at 81.28 265.43 0)
+			(at 99.06 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23281,7 +23329,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole_Pad")
-		(at 110.49 265.43 0)
+		(at 128.27 273.05 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim yes)
@@ -23291,7 +23339,7 @@
 		(dnp no)
 		(uuid "fdf4b9ee-8a28-4929-9d82-0d6aa783a584")
 		(property "Reference" "H4"
-			(at 72.39 261.6199 0)
+			(at 90.17 269.2399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23302,7 +23350,7 @@
 			)
 		)
 		(property "Value" "MountingHole_Pad"
-			(at 113.03 265.4299 0)
+			(at 130.81 273.0499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23313,7 +23361,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_2.5mm_Pad"
-			(at 110.49 265.43 0)
+			(at 128.27 273.05 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23323,7 +23371,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 110.49 265.43 0)
+			(at 128.27 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23334,7 +23382,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole with connection"
-			(at 110.49 265.43 0)
+			(at 128.27 273.05 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
