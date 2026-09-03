@@ -1,5 +1,16 @@
 payments/
 .history/
 **/.history/
+
+# KiCad temporary, lock, and backup files
+*.lck
+~*
+~$*
 *.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-save.kicad_pcb
+*-save.kicad_sch
 *.bck
+_autosave-*
+fp-info-cache
