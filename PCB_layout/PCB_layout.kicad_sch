@@ -8835,7 +8835,7 @@
 	)
 	(text "DSO_IN\nGND"
 		(exclude_from_sim no)
-		(at 339.852 180.34 0)
+		(at 360.172 180.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8900,6 +8900,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "051531a5-2fab-48ae-9069-eaa60f17ba20")
+	)
+	(junction
+		(at 339.09 186.69)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "09d88224-7a8f-472e-bf88-5a766ea3a181")
 	)
 	(junction
 		(at 332.74 130.81)
@@ -9220,6 +9226,12 @@
 		(uuid "ca57582c-8282-41ac-b1ba-1e6d164f7f40")
 	)
 	(junction
+		(at 312.42 189.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cc201a71-01e6-4668-8c08-d50ce7c71916")
+	)
+	(junction
 		(at 105.41 46.99)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -9230,12 +9242,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d18642d0-a444-471c-ae2f-2d2786a796e0")
-	)
-	(junction
-		(at 318.77 189.23)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d746078b-cbda-41f9-ac11-1175854dad97")
 	)
 	(junction
 		(at 184.15 45.72)
@@ -9272,12 +9278,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ef1f05d0-e68c-49c6-8f78-34d446ea89f4")
-	)
-	(junction
-		(at 312.42 189.23)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ef938c0a-3c05-4eae-9f94-af53ce8c95eb")
 	)
 	(junction
 		(at 270.51 142.24)
@@ -9417,7 +9417,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 179.07) (xy 328.93 179.07)
+			(xy 339.09 179.07) (xy 349.25 179.07)
 		)
 		(stroke
 			(width 0)
@@ -9757,16 +9757,6 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 127) (xy 173.99 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "19776ccd-e7ff-42c8-9162-ff79ff749f6b")
-	)
-	(wire
-		(pts
 			(xy 46.99 68.58) (xy 46.99 67.31)
 		)
 		(stroke
@@ -9787,7 +9777,7 @@
 	)
 	(wire
 		(pts
-			(xy 312.42 189.23) (xy 312.42 186.69)
+			(xy 312.42 186.69) (xy 312.42 189.23)
 		)
 		(stroke
 			(width 0)
@@ -10097,13 +10087,13 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 179.07) (xy 318.77 189.23)
+			(xy 335.28 210.82) (xy 353.06 210.82)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2aeeae0c-ce2a-48cd-9528-bb9db9c68cb5")
+		(uuid "2add11ae-1973-48fd-854b-dcdb00bd9a2f")
 	)
 	(wire
 		(pts
@@ -10127,7 +10117,7 @@
 	)
 	(wire
 		(pts
-			(xy 335.28 194.31) (xy 335.28 196.85)
+			(xy 355.6 194.31) (xy 355.6 196.85)
 		)
 		(stroke
 			(width 0)
@@ -10347,6 +10337,16 @@
 	)
 	(wire
 		(pts
+			(xy 312.42 189.23) (xy 312.42 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d488306-b1bb-4155-8401-ef7d34b57cb5")
+	)
+	(wire
+		(pts
 			(xy 213.36 59.69) (xy 213.36 60.96)
 		)
 		(stroke
@@ -10377,7 +10377,7 @@
 	)
 	(wire
 		(pts
-			(xy 328.93 181.61) (xy 327.66 181.61)
+			(xy 349.25 181.61) (xy 347.98 181.61)
 		)
 		(stroke
 			(width 0)
@@ -10654,6 +10654,16 @@
 			(type default)
 		)
 		(uuid "4cfc3536-b0d1-43a4-ba47-172cba684de7")
+	)
+	(wire
+		(pts
+			(xy 335.28 191.77) (xy 335.28 210.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e58613d-7e8c-47dd-904c-1c0ae78d5143")
 	)
 	(wire
 		(pts
@@ -11167,6 +11177,16 @@
 	)
 	(wire
 		(pts
+			(xy 331.47 186.69) (xy 339.09 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71bf1000-e957-4b7e-91cd-4e052f00deb6")
+	)
+	(wire
+		(pts
 			(xy 304.8 134.62) (xy 308.61 134.62)
 		)
 		(stroke
@@ -11364,6 +11384,16 @@
 			(type default)
 		)
 		(uuid "7d9147f9-20b4-4aa6-b051-26ef18c878a3")
+	)
+	(wire
+		(pts
+			(xy 331.47 191.77) (xy 335.28 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7dbe32fb-f5e6-4ca3-82d2-f041992db886")
 	)
 	(wire
 		(pts
@@ -11837,6 +11867,16 @@
 	)
 	(wire
 		(pts
+			(xy 312.42 189.23) (xy 321.31 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95ae29eb-a914-413b-804f-01c6ed383e74")
+	)
+	(wire
+		(pts
 			(xy 332.74 165.1) (xy 332.74 166.37)
 		)
 		(stroke
@@ -11987,16 +12027,6 @@
 	)
 	(wire
 		(pts
-			(xy 312.42 189.23) (xy 318.77 189.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9b13010a-1393-4fbf-9df5-3f66314262bc")
-	)
-	(wire
-		(pts
 			(xy 62.23 129.54) (xy 62.23 179.07)
 		)
 		(stroke
@@ -12137,7 +12167,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 189.23) (xy 330.2 189.23)
+			(xy 339.09 189.23) (xy 350.52 189.23)
 		)
 		(stroke
 			(width 0)
@@ -12787,6 +12817,16 @@
 	)
 	(wire
 		(pts
+			(xy 339.09 179.07) (xy 339.09 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4d55f90-35c7-4f12-98e2-5a2cae9cdf60")
+	)
+	(wire
+		(pts
 			(xy 339.09 72.39) (xy 341.63 72.39)
 		)
 		(stroke
@@ -13087,7 +13127,7 @@
 	)
 	(wire
 		(pts
-			(xy 327.66 181.61) (xy 327.66 182.88)
+			(xy 347.98 181.61) (xy 347.98 182.88)
 		)
 		(stroke
 			(width 0)
@@ -13104,6 +13144,16 @@
 			(type default)
 		)
 		(uuid "d5e4ad67-b359-44b3-ab25-7d045b82c164")
+	)
+	(wire
+		(pts
+			(xy 339.09 186.69) (xy 339.09 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d65638df-ea1c-4276-acb9-547570344275")
 	)
 	(wire
 		(pts
@@ -13244,16 +13294,6 @@
 			(type default)
 		)
 		(uuid "dd7d6962-0224-4b0d-8d86-114fe1a8d03f")
-	)
-	(wire
-		(pts
-			(xy 312.42 191.77) (xy 312.42 189.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ddeea2fd-d12f-4790-b0a9-cc38beada637")
 	)
 	(wire
 		(pts
@@ -13915,7 +13955,7 @@
 		)
 		(uuid "23fbc51f-5f15-4567-8bfe-9de63d82eeed")
 	)
-	(label "DSO"
+	(label "SG_DSO"
 		(at 40.64 129.54 0)
 		(effects
 			(font
@@ -13924,6 +13964,16 @@
 			(justify left bottom)
 		)
 		(uuid "2b35889c-1129-4a77-9428-1c2ff0e1b85e")
+	)
+	(label "SG_DSO"
+		(at 353.06 210.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "33b99f2c-09e6-40b2-b3d9-79479aa3eae1")
 	)
 	(label "5v"
 		(at 29.21 73.66 0)
@@ -14870,7 +14920,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x02_Pin")
-		(at 334.01 179.07 0)
+		(at 354.33 179.07 0)
 		(mirror y)
 		(unit 1)
 		(body_style 1)
@@ -14882,7 +14932,7 @@
 		(fields_autoplaced yes)
 		(uuid "0c16a10c-911f-41bd-b020-cdce4318cccc")
 		(property "Reference" "J8"
-			(at 333.375 173.99 0)
+			(at 353.695 173.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14892,7 +14942,7 @@
 			)
 		)
 		(property "Value" "Conn_01x02_Pin"
-			(at 333.375 176.53 0)
+			(at 353.695 176.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14902,7 +14952,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
-			(at 334.01 179.07 0)
+			(at 354.33 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14913,7 +14963,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 334.01 179.07 0)
+			(at 354.33 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14924,7 +14974,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated"
-			(at 334.01 179.07 0)
+			(at 354.33 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14983,7 +15033,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 181.9148 214.63 0)
 			(hide yes)
 			(show_name no)
@@ -15065,7 +15115,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 59.3852 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -15698,7 +15748,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 307.34 192.7352 0)
 			(hide yes)
 			(show_name no)
@@ -15780,7 +15830,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 305.562 97.79 90)
 			(hide yes)
 			(show_name no)
@@ -15938,7 +15988,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 105.41 108.712 90)
 			(hide yes)
 			(show_name no)
@@ -16415,7 +16465,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 248.158 156.21 90)
 			(hide yes)
 			(show_name no)
@@ -16496,7 +16546,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Axial_L10.0mm_D4.5mm_P15.00mm_Horizontal"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
 			(at 32.7152 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -16751,7 +16801,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 264.16 125.222 90)
 			(hide yes)
 			(show_name no)
@@ -16912,7 +16962,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 272.288 209.55 90)
 			(hide yes)
 			(show_name no)
@@ -16991,7 +17041,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -17074,7 +17124,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 57.15 191.262 90)
 			(hide yes)
 			(show_name no)
@@ -17153,7 +17203,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -17233,7 +17283,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 290.83 93.218 90)
 			(hide yes)
 			(show_name no)
@@ -17408,7 +17458,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 68.58 191.262 90)
 			(hide yes)
 			(show_name no)
@@ -17568,7 +17618,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 179.3748 173.99 0)
 			(hide yes)
 			(show_name no)
@@ -18000,7 +18050,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 101.9048 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -18255,7 +18305,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -18338,7 +18388,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 142.748 208.28 90)
 			(hide yes)
 			(show_name no)
@@ -18421,7 +18471,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 142.748 245.11 90)
 			(hide yes)
 			(show_name no)
@@ -18658,7 +18708,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 64.4652 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -18740,7 +18790,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 77.7748 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -18870,7 +18920,7 @@
 	)
 	(symbol
 		(lib_id "Connector:Conn_Coaxial")
-		(at 335.28 189.23 0)
+		(at 355.6 189.23 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18880,7 +18930,7 @@
 		(dnp no)
 		(uuid "742d627f-3880-4504-95c6-a9a2c0c79861")
 		(property "Reference" "J5"
-			(at 339.09 188.2531 0)
+			(at 359.41 188.2531 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18891,7 +18941,7 @@
 			)
 		)
 		(property "Value" "Conn_Coaxial"
-			(at 339.09 190.7931 0)
+			(at 359.41 190.7931 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18902,7 +18952,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Coaxial:BNC_Amphenol_B6252HB-NPP3G-50_Horizontal"
-			(at 335.28 189.23 0)
+			(at 355.6 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18913,7 +18963,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 189.23 0)
+			(at 355.6 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18924,7 +18974,7 @@
 			)
 		)
 		(property "Description" "coaxial connector (BNC, SMA, SMB, SMC, Cinch/RCA, LEMO, ...)"
-			(at 335.28 189.23 0)
+			(at 355.6 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18982,7 +19032,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 75.2348 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -19061,7 +19111,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -19265,7 +19315,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 234.95 108.458 90)
 			(hide yes)
 			(show_name no)
@@ -19465,6 +19515,88 @@
 			(project "PCB_layout"
 				(path "/0a96d241-a461-4587-a856-434072d39d96"
 					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Switch:SW_SPDT")
+		(at 326.39 189.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "91fba842-bf8d-4589-9dde-26606ab4e44f")
+		(property "Reference" "SW10"
+			(at 326.39 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SW_SPDT"
+			(at 326.39 182.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
+			(at 326.39 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 326.39 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Switch, single pole double throw"
+			(at 326.39 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "62f627dc-304f-478f-a638-9835e560fc24")
+		)
+		(pin "3"
+			(uuid "dd59f910-5208-4c4d-b0fa-ed729fff3420")
+		)
+		(pin "1"
+			(uuid "2c1b8a65-6873-48c2-9bf5-a3c3cefbc2fe")
+		)
+		(instances
+			(project "PCB_layout"
+				(path "/0a96d241-a461-4587-a856-434072d39d96"
+					(reference "SW10")
 					(unit 1)
 				)
 			)
@@ -19811,7 +19943,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 142.748 233.68 90)
 			(hide yes)
 			(show_name no)
@@ -19893,7 +20025,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 113.792 36.83 90)
 			(hide yes)
 			(show_name no)
@@ -19972,7 +20104,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -20371,7 +20503,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 64.008 182.88 90)
 			(hide yes)
 			(show_name no)
@@ -20531,7 +20663,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 33.3248 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -20610,7 +20742,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 135.89 131.318 90)
 			(hide yes)
 			(show_name no)
@@ -20660,7 +20792,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 327.66 182.88 0)
+		(at 347.98 182.88 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20671,7 +20803,7 @@
 		(fields_autoplaced yes)
 		(uuid "b88d365d-4286-4b19-9df2-1c89c0bee22a")
 		(property "Reference" "#PWR037"
-			(at 327.66 189.23 0)
+			(at 347.98 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20682,7 +20814,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 327.66 187.96 0)
+			(at 347.98 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20692,7 +20824,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 327.66 182.88 0)
+			(at 347.98 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20703,7 +20835,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 327.66 182.88 0)
+			(at 347.98 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20714,7 +20846,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 327.66 182.88 0)
+			(at 347.98 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20771,7 +20903,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 142.748 220.98 90)
 			(hide yes)
 			(show_name no)
@@ -20955,7 +21087,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 226.06 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -21320,7 +21452,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 335.28 196.85 0)
+		(at 355.6 196.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21331,7 +21463,7 @@
 		(fields_autoplaced yes)
 		(uuid "c72128b3-ae8f-43f8-b17d-8266cd027433")
 		(property "Reference" "#PWR035"
-			(at 335.28 203.2 0)
+			(at 355.6 203.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21342,7 +21474,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 335.28 201.93 0)
+			(at 355.6 201.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21352,7 +21484,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 335.28 196.85 0)
+			(at 355.6 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21363,7 +21495,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 196.85 0)
+			(at 355.6 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21374,7 +21506,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 335.28 196.85 0)
+			(at 355.6 196.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21509,7 +21641,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
+		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
 			(at 54.61 127 0)
 			(hide yes)
 			(show_name no)
@@ -21591,7 +21723,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 239.268 156.21 90)
 			(hide yes)
 			(show_name no)
@@ -22258,7 +22390,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Axial_L10.0mm_D4.5mm_P15.00mm_Horizontal"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
 			(at 108.9152 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -22417,7 +22549,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 339.852 66.04 90)
 			(hide yes)
 			(show_name no)
@@ -22801,7 +22933,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
 			(at 313.69 111.76 0)
 			(hide yes)
 			(show_name no)
@@ -23037,7 +23169,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm"
 			(at 59.3852 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -23417,7 +23549,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P7.62mm_Vertical"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P5.08mm_Vertical"
 			(at 230.378 156.21 90)
 			(hide yes)
 			(show_name no)
@@ -23496,7 +23628,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
+		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
 			(at 288.29 189.23 0)
 			(hide yes)
 			(show_name no)
@@ -23963,7 +24095,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Axial_L10.0mm_D4.5mm_P15.00mm_Horizontal"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.8mm_W2.6mm_P2.50mm"
 			(at 209.55 97.4852 0)
 			(hide yes)
 			(show_name no)
