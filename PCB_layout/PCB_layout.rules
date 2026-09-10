@@ -1,0 +1,56 @@
+
+(rules PCB PCB_layout.dsn
+  (snapAngle 
+    fortyfive_degree
+  )
+  (rule
+    (width 200.0)
+    (clearance 200.0)
+    (clearance 100.0 (type smd_to_turn_gap))
+    (clearance 50.0 (type smd))
+    (clearance 500.0 (type "board_edge"))
+  )
+  (padstack "Via[0-1]_600:300_um"
+    (shape
+      (circle F.Cu 600.0 0.0 0.0)
+    )
+    (shape
+      (circle B.Cu 600.0 0.0 0.0)
+    )
+    (attach off)
+  )
+  (via 
+    "Via[0-1]_600:300_um" "Via[0-1]_600:300_um" default
+  )
+  (viaRule
+    default "Via[0-1]_600:300_um"
+  )
+  (viaRule
+    default "Via[0-1]_600:300_um"
+  )
+  (class default
+    GND "Net-(DS1-COM_K)" "Net-(Q1-B)" /n5v "Net-(U7-GPA5)" "Net-(SW9-C)" "Net-(SW10-B)" /3v3
+    "Net-(U7-~{RESET})" /FSYNC "/SPI1_SCK" "/MAX_LOAD" "/SPI1_MOSI" "/I2C1_SCL" "/I2C1_SDA" "Net-(U12-X0)"
+    "Net-(U12-X1)" /5v "Net-(J4-In)" "Net-(SW8-B)" "/SG_DSO" "Net-(U4-SEG_E)" "Net-(U4-SEG_D)" "Net-(U4-DIG_2)"
+    "Net-(U4-SEG_C)" "Net-(U4-SEG_DP)" "Net-(U4-SEG_B)" "Net-(U4-SEG_A)" "Net-(U4-SEG_F)" "Net-(U4-SEG_G)" "Net-(J5-In)" "Net-(U7-GPA1)"
+    "Net-(U4-ISET)" "unconnected-(J9-SUB2-Pad3)" "Net-(J9-CC1)" "Net-(J9-D-)" "Net-(J9-D+)" "unconnected-(J9-SUB1-Pad7)" "Net-(J9-Pin_8)" "Net-(D4-A)"
+    "Net-(U9-2IN-)" "/buff_in" "Net-(U9-1IN-)" "Net-(J1-Pin_7)" "Net-(U12-X2)" "Net-(U12-X3)" "Net-(D2-K)" "Net-(U4-DIG_0)"
+    "unconnected-(U4-DIG_4-Pad3)" "unconnected-(U4-DIG_6-Pad5)" "unconnected-(U4-DIG_3-Pad7)" "unconnected-(U4-DIG_7-Pad8)" "unconnected-(U4-DIG_5-Pad10)" "Net-(U4-DIG_1)" "unconnected-(U4-DOUT-Pad24)" "Net-(U10-PA5)"
+    "Net-(U6-CAP+)" "Net-(U6-CAP-)" "unconnected-(U6-LV-Pad6)" "unconnected-(U6-OSC-Pad7)" "Net-(J2-SWDIO)" "Net-(J2-SWCLK)" "/MCU_NRST" "Net-(DS1-N)"
+    "Net-(DS1-M)" "Net-(DS1-P)" "Net-(DS1-S)" "Net-(DS1-T)" "Net-(DS1-R)" "Net-(DS1-F)" "Net-(DS1-E)" "unconnected-(U5-NC-Pad11)"
+    "unconnected-(U5-NC-Pad14)" "Net-(U5-~{RESET})" "unconnected-(U5-INTB-Pad19)" "unconnected-(U5-INTA-Pad20)" "Net-(DS1-A)" "Net-(DS1-B)" "Net-(DS1-C)" "Net-(DS1-D)"
+    "Net-(DS1-G)" "Net-(DS1-H)" "Net-(DS1-U)" "Net-(DS1-K)" "Net-(D3-K)" "Net-(U7-GPA7)" "Net-(U12-X)" /MUX1
+    /MUX0 "Net-(D1-K)" "unconnected-(U7-GPB3-Pad4)" "unconnected-(U7-GPB4-Pad5)" "unconnected-(U7-GPB5-Pad6)" "unconnected-(U7-GPB6-Pad7)" "unconnected-(U7-GPB7-Pad8)" "unconnected-(U7-NC-Pad11)"
+    "unconnected-(U7-NC-Pad14)" "unconnected-(U7-INTB-Pad19)" "Net-(U10-PB9)" "Net-(U7-GPA0)" "Net-(U7-GPA2)" "Net-(U7-GPA3)" "Net-(U7-GPA4)" "Net-(U7-GPA6)"
+    "/ADC_IN" "Net-(DS1-DP)" "unconnected-(U10-PC14-Pad2)" "unconnected-(U10-PC15-Pad3)" "unconnected-(U10-PA1-Pad8)" "unconnected-(U10-PA4-Pad11)" "unconnected-(U10-PA6-Pad13)" "unconnected-(U10-PA7-Pad14)"
+    "unconnected-(U10-PB0-Pad15)" "unconnected-(U10-PB1-Pad16)" "unconnected-(U10-PA8-Pad18)" "unconnected-(U10-PC6-Pad20)" "/USB_out" "unconnected-(U10-PB8-Pad32)"
+    (clearance_class default)
+    (via_rule default)
+    (rule
+      (width 200.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+)

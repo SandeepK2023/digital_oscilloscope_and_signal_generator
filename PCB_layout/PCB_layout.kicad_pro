@@ -525,7 +525,7 @@
       "idf": "",
       "netlist": "",
       "plot": "",
-      "specctra_dsn": "",
+      "specctra_dsn": "PCB_layout.dsn",
       "step": "",
       "vrml": ""
     },
