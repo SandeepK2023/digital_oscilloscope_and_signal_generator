@@ -1,0 +1,336 @@
+FINAL SIGNAL GENERATOR HARDWARE CONNECTION LIST
+STM32G0B1KET6 REVISION (COMPLETE IC PINOUT & DECOUPLING ARCHITECTURE)
+============================================================
+
+MCU:
+STM32G0B1KET6
+Package: LQFP32, 7 mm x 7 mm
+Supply: +3.3 V
+
+ROUTING ARCHITECTURE STRATEGY:
+- TOP EDGE (Pins 27-32): High-speed SPI (SCK/MOSI), I2C, and AD9833 FSYNC.
+- BOTTOM EDGE (Pins 10, 13-17): Clustered parallel MUX bus and conditioned analog input.
+- LEFT EDGE (Pins 4-7): Main MCU Power, Reset, and low-noise ADC reserves.
+- RIGHT EDGE (Pins 19, 21-25): Dedicated USB-C (CC1/CC2, D-/D+) and SWD programming interface.
+
+
+============================================================
+1. POWER ENTRY, LDO & CHARGE PUMP (TC7662)
+============================================================
+
+USB-C VBUS POWER ENTRY (+5V):
+VBUS Pin -> 100nF ceramic cap -> GND
+VBUS Pin -> 4.7uF ceramic bulk cap -> GND
+(Kept safely under the 10uF USB hot-plug inrush limit)
+
+3.3V LDO REGULATOR (e.g., AMS1117-3.3 / AP2112K):
+VIN  -> +5V (VBUS). If placed < 2.5 cm from USB connector, shares the 4.7uF entry cap.
+        If placed > 2.5 cm away, add a dedicated 100nF + 2.2uF to 4.7uF at VIN pin.
+VOUT -> +3.3V Rail:
+        - 10uF ceramic/tantalum output capacitor to GND
+        - 100nF ceramic capacitor in parallel to GND
+GND  -> Common Ground Plane
+
+TC7662 CHARGE PUMP INVERTER (+5V to -5V):
+Pin 8 (V+)    -> +5V (100nF ceramic decoupling right at pin to GND)
+Pin 3 (GND)   -> GND
+Pin 5 (VOUT)  -> -5V Analog Rail:
+                 - 10uF low-ESR ceramic/electrolytic to GND
+                 - 100nF ceramic in parallel to GND
+Pins 2 & 4    -> 10uF ceramic capacitor connected directly between Pin 2 (CAP+) and Pin 4 (CAP-)
+(Keep charge-pump traces short and physically isolated from sensitive analog nodes)
+
+
+============================================================
+2. STM32G0B1KET6 PHYSICAL PIN REFERENCE
+============================================================
+LQFP32 GP version:
+Pin 1  -> PB9
+Pin 2  -> PC14 / OSC32_IN
+Pin 3  -> PC15 / OSC32_OUT
+Pin 4  -> VDD / VDDA
+Pin 5  -> VSS / VSSA
+Pin 6  -> PF2 / NRST
+Pin 7  -> PA0
+Pin 8  -> PA1
+Pin 9  -> PA2
+Pin 10 -> PA3
+Pin 11 -> PA4
+Pin 12 -> PA5
+Pin 13 -> PA6
+Pin 14 -> PA7
+Pin 15 -> PB0
+Pin 16 -> PB1
+Pin 17 -> PB2
+Pin 18 -> PA8
+Pin 19 -> PA9
+Pin 20 -> PC6
+Pin 21 -> PA10
+Pin 22 -> PA11 / USB_DM
+Pin 23 -> PA12 / USB_DP
+Pin 24 -> PA13 / SWDIO
+Pin 25 -> PA14 / SWCLK / BOOT0
+Pin 26 -> PA15
+Pin 27 -> PB3
+Pin 28 -> PB4
+Pin 29 -> PB5
+Pin 30 -> PB6
+Pin 31 -> PB7
+Pin 32 -> PB8
+
+
+============================================================
+3. STM32 POWER / DECOUPLING / RESET / SWD / USB-C
+============================================================
+POWER:
+Pin 4 VDD/VDDA -> +3.3V
+Pin 5 VSS/VSSA -> GND
+- 100nF ceramic capacitor placed directly across Pin 4 and Pin 5
+- Board +3.3V rail bulk handled by LDO output capacitor
+
+RESET:
+Pin 6 PF2/NRST -> 10k resistor -> +3.3V
+(Optional manual reset switch: NRST to tactile switch to GND)
+
+SWD DEBUG CONNECTOR:
+Pin 24 PA13 -> SWDIO
+Pin 25 PA14 -> SWCLK / BOOT0
+VTREF       -> +3.3V (Direct logic sense; do NOT place a capacitor here)
+GND         -> GND
+
+USB-C INTERFACE:
+Pin 19 PA9  -> USB-C CC1 (Configuration Channel 1)
+Pin 21 PA10 -> USB-C CC2 (Configuration Channel 2)
+Pin 22 PA11 -> USB D-
+Pin 23 PA12 -> USB D+
+GND         -> USB Shield / GND
+(Do NOT place filter capacitors on CC lines or D+/D- data lines)
+
+
+============================================================
+4. I2C EXPANDERS (MCP23017 #1 & #2)
+============================================================
+STM32 Pin 30 (PB6) -> I2C1_SCL
+STM32 Pin 31 (PB7) -> I2C1_SDA
+- SCL -> 4.7k pull-up -> +3.3V
+- SDA -> 4.7k pull-up -> +3.3V
+
+--- MCP23017 #1 (BUTTONS & STATUS LEDS) ---
+Address: A0=GND, A1=GND, A2=GND (Address = 0x20)
+Power: Pin 9 (VDD) -> +3.3V with 100nF ceramic cap to Pin 10 (VSS/GND)
+RESET: Pin 18 -> 10k -> +3.3V
+Interrupt: Pin 20 (INTA) -> STM32 PB9 (Pin 1) with 4.7k pull-up to +3.3V
+Pin 19 (INTB): NC
+
+Port A Inputs (Internal Pull-Ups Enabled):
+GPA0 -> Push Button 1 -> GND
+GPA1 -> Push Button 2 -> GND
+GPA2 -> Push Button 3 -> GND
+GPA3 -> Push Button 4 -> GND
+GPA4 -> Push Button 5 -> GND
+GPA5 -> Push Button 6 -> GND
+
+Port A Outputs (LTP-537 Support):
+GPA6 -> 1k -> LTP-537 Pin 10 (DP)
+GPA7 -> 100R -> 2N7002 Gate (100k gate pulldown to GND, Source to GND, Drain to LTP-537 Pin 18 COM_K)
+
+Port B Outputs (Status Indicators - Dedicated Resistors):
+GPB0 -> 560R (or 1k) -> Green LED (STATUS_OUT)   -> GND
+GPB1 -> 560R (or 1k) -> Yellow LED (STATUS_EDIT)  -> GND
+GPB2 -> 330R         -> Blue LED (STATUS_WAVE)   -> GND
+GPB3 -> 680R (or 1k) -> Red LED (STATUS_CLIP)    -> GND
+GPB4 - GPB7 -> Spare GPIOs
+
+--- MCP23017 #2 (LTP-537 16-SEGMENT DISPLAY) ---
+Address: A0=+3.3V, A1=GND, A2=GND (Address = 0x21)
+Power: Pin 9 (VDD) -> +3.3V with 100nF ceramic cap to Pin 10 (VSS/GND)
+RESET: Pin 18 -> 10k -> +3.3V
+INTA / INTB: NC
+
+Segment Lines (Dedicated 1k Resistor on each segment):
+GPA0 -> 1k -> Seg A (Pin 2)
+GPA1 -> 1k -> Seg B (Pin 1)
+GPA2 -> 1k -> Seg C (Pin 16)
+GPA3 -> 1k -> Seg D (Pin 13)
+GPA4 -> 1k -> Seg G (Pin 6)
+GPA5 -> 1k -> Seg H (Pin 5)
+GPA6 -> 1k -> Seg U (Pin 14)
+GPA7 -> 1k -> Seg K (Pin 4)
+
+GPB0 -> 1k -> Seg N (Pin 17)
+GPB1 -> 1k -> Seg M (Pin 3)
+GPB2 -> 1k -> Seg P (Pin 15)
+GPB3 -> 1k -> Seg S (Pin 11)
+GPB4 -> 1k -> Seg T (Pin 7)
+GPB5 -> 1k -> Seg R (Pin 12)
+GPB6 -> 1k -> Seg F (Pin 8)
+GPB7 -> 1k -> Seg E (Pin 9)
+
+
+============================================================
+5. AD9833 DDS GENERATOR INTERFACE
+============================================================
+Power:
+VDD (Pin 4)      -> +3.3V (100nF ceramic + dedicated local 10uF bulk to AGND)
+AGND (Pin 2)     -> GND
+DGND (Pin 3)     -> GND
+CAP/2.5V (Pin 1) -> 100nF ceramic -> DGND
+COMP (Pin 9)     -> 10nF ceramic -> VDD
+MCLK (Pin 5)     -> 25 MHz Oscillator clock output
+
+Digital Control (Grouped along top edge):
+STM32 Pin 27 (PB3 / SPI1_SCK)  -> AD9833 Pin 7 (SCLK)
+STM32 Pin 29 (PB5 / SPI1_MOSI) -> AD9833 Pin 6 (SDATA)
+STM32 Pin 32 (PB8 / GPIO)      -> AD9833 Pin 8 (FSYNC)
+
+
+============================================================
+6. 74AHCT125 LEVEL SHIFTER IC (3.3V -> 5V SPI SHIFTING)
+============================================================
+Package: SOIC-14 / TSSOP-14
+Power:
+Pin 14 (VCC) -> +5V (100nF ceramic decoupling directly at pin to GND)
+Pin 7  (GND) -> GND
+
+Channel 1 (SPI CLK):
+Pin 1 (/1OE) -> GND (Enabled)
+Pin 2 (1A)   <- STM32 PB3 / Pin 27 (SPI1_SCK)
+Pin 3 (1Y)   -> MAX7219 Pin 13 (CLK)
+
+Channel 2 (SPI MOSI/DIN):
+Pin 4 (/2OE) -> GND (Enabled)
+Pin 5 (2A)   <- STM32 PB5 / Pin 29 (SPI1_MOSI)
+Pin 6 (2Y)   -> MAX7219 Pin 1 (DIN)
+
+Channel 3 (LOAD / CS):
+Pin 10 (/3OE)-> GND (Enabled)
+Pin 9  (3A)  <- STM32 PB4 / Pin 28 (MAX7219 LOAD) with 10k pulldown to GND
+Pin 8  (3Y)  -> MAX7219 Pin 12 (LOAD/CS)
+
+Channel 4 (Unused Gate - Terminated):
+Pin 13 (/4OE)-> +5V (Disabled)
+Pin 12 (4A)  -> GND (Tied low)
+Pin 11 (4Y)  -> NC
+
+
+============================================================
+7. MAX7219 7-SEGMENT DISPLAY CONTROLLER IC
+============================================================
+Package: DIP-24 / SOIC-24
+Power:
+Pin 19 (V+)  -> +5V (100nF ceramic + dedicated local 10uF bulk capacitor to GND)
+Pins 4, 9    -> GND
+Pin 18 (ISET)-> 10k resistor -> +5V
+
+Logic Inputs (From 74AHCT125):
+Pin 1  (DIN)     <- 74AHCT125 Pin 6 (2Y)
+Pin 12 (LOAD/CS) <- 74AHCT125 Pin 8 (3Y)
+Pin 13 (CLK)     <- 74AHCT125 Pin 3 (1Y)
+Pin 24 (DOUT)    -> NC
+
+Digit Common Cathodes:
+DIG0 (Pin 2)  -> Digit 1 Common Cathode
+DIG1 (Pin 11) -> Digit 2 Common Cathode
+DIG2 (Pin 15) -> Digit 3 Common Cathode
+DIG3 - DIG7   -> NC
+
+Segment Lines:
+SEG A (Pin 14), SEG B (Pin 16), SEG C (Pin 20), SEG D (Pin 23),
+SEG E (Pin 21), SEG F (Pin 17), SEG G (Pin 22), SEG DP (Pin 7)
+-> Wired directly in parallel to 3-digit display segments
+
+
+============================================================
+8. TLV2372 DUAL OP-AMPS (ANALOG STAGES x3)
+============================================================
+Power (Per IC):
+Pin 8 (V+) -> +5V (100nF ceramic decoupling directly at pin to GND)
+Pin 4 (V-) -> -5V (100nF ceramic decoupling directly at pin to GND)
+
+--- TLV2372 #1 (GENERATOR OUTPUT AMPLIFIER) ---
+Op-Amp A (Active Output Driver):
+Pin 3 (IN+ A) <- AD9833 Pin 10 (VOUT) via reconstruction filter
+Pin 2 (IN- A) <- Summing junction:
+                 - 20k feedback resistor to Pin 1 (OUT A)
+                 - 10k resistor to STM32 PA5 / Pin 12 (DAC1_OUT2 DC-Offset)
+Pin 1 (OUT A) -> SPDT Switch Common
+
+SPDT Switch:
+Throw 1 -> BNC Output Jack Center Pin (Shield -> GND)
+Throw 2 -> Internal DSO Circuit Input
+
+Op-Amp B (Unused Termination):
+Pin 5 (IN+ B) -> GND
+Pin 6 (IN- B) -> Directly connected to Pin 7 (OUT B) [Unity Gain Follower]
+Pin 7 (OUT B) -> NC (Loopback to Pin 6 only)
+
+--- TLV2372 #2 & #3 (ANALOG CONDITIONING / FRONTEND) ---
+TLV2372 #2: Decoupled via 100nF on +5V (Pin 8) and 100nF on -5V (Pin 4).
+TLV2372 #3: Decoupled via 100nF on +5V (Pin 8) and 100nF on -5V (Pin 4).
+- TLV2372 #3 Pin 7 (OUT2) provides buffered and DC-biased analog signal:
+  TLV2372 #3 Pin 7 (OUT2) -> STM32 Pin 10 (PA3 / ADC_IN3)
+
+
+============================================================
+9. CD4051 MULTIPLEXERS (x3 ICs - EASY ROUTING)
+============================================================
+Power & Decoupling (Common to all three CD4051 ICs):
+Pin 16 (VDD) -> +5V (100nF ceramic decoupling directly to Pin 8 VSS/GND)
+Pin 8  (VSS) -> GND
+Pin 7  (VEE) -> -5V Rail (100nF ceramic decoupling directly at pin to GND)
+Pin 6  (INH) -> GND (Enabled)
+
+--- CD4051 #1 (4-CHANNEL / 2-BIT CONTROL) ---
+Address Select Lines:
+Pin 11 (A / S0) <- STM32 PB2 / Pin 17 (MUX0)
+Pin 10 (B / S1) <- STM32 PB1 / Pin 16 (MUX1)
+Pin 9  (C / S2) -> GND (Tied low to fix selection to Channels 0-3)
+Pin 3  (COM / Z)-> Multiplexer #1 Out/Bus
+
+--- CD4051 #2 (8-CHANNEL / 3-BIT CONTROL) ---
+Address Select Lines:
+Pin 11 (A / S0) <- STM32 PB0 / Pin 15 (MUX2)
+Pin 10 (B / S1) <- STM32 PA7 / Pin 14 (MUX3)
+Pin 9  (C / S2) <- STM32 PA6 / Pin 13 (MUX4)
+Pin 3  (COM / Z)-> Routes to TLV2372 #3 Buffer & DC-Biasing Circuitry
+
+--- CD4051 #3 (AUXILIARY / EXPANSION MULTIPLEXER) ---
+Decoupled per standard rule (100nF across Pin 16 to Pin 8, 100nF from Pin 7 to GND).
+Control lines routed according to auxiliary subsystem requirements.
+
+
+============================================================
+10. STM32G0B1KET6 COMPLETE PIN ALLOCATION SUMMARY
+============================================================
+Pin 1  (PB9)  <- MCP23017 #1 INTA (EXTI Interrupt)
+Pin 2  (PC14) -> NC / LSE
+Pin 3  (PC15) -> NC / LSE
+Pin 4  (VDD)  <- +3.3V Supply Rail (100nF close to pin)
+Pin 5  (VSS)  <- GND Ground Plane
+Pin 6  (NRST) <- 10k Pull-up to +3.3V
+Pin 7  (PA0)  -> Spare ADC Channel (ADC_IN0)
+Pin 8  (PA1)  -> Spare ADC Channel (ADC_IN1)
+Pin 9  (PA2)  -> Spare ADC Channel (ADC_IN2)
+Pin 10 (PA3)  <- TLV2372 #3 Pin 7 (Conditioned ADC_IN / ADC_IN3)
+Pin 11 (PA4)  -> Reserved (DAC1_OUT1, Unused)
+Pin 12 (PA5)  -> 10k -> TLV2372 #1 Pin 2 (DAC1_OUT2 DC-Offset)
+Pin 13 (PA6)  -> CD4051 #2 Pin 9  (MUX4)
+Pin 14 (PA7)  -> CD4051 #2 Pin 10 (MUX3)
+Pin 15 (PB0)  -> CD4051 #2 Pin 11 (MUX2)
+Pin 16 (PB1)  -> CD4051 #1 Pin 10 (MUX1)
+Pin 17 (PB2)  -> CD4051 #1 Pin 11 (MUX0)
+Pin 18 (PA8)  -> Spare GPIO
+Pin 19 (PA9)  <-> USB-C CC1
+Pin 20 (PC6)  -> Spare GPIO
+Pin 21 (PA10) <-> USB-C CC2
+Pin 22 (PA11) <-> USB D-
+Pin 23 (PA12) <-> USB D+
+Pin 24 (PA13) <-> SWDIO
+Pin 25 (PA14) <-> SWCLK / BOOT0
+Pin 26 (PA15) -> Spare GPIO
+Pin 27 (PB3)  -> SPI1_SCK  -> AD9833 Pin 7 & 74AHCT125 Pin 2
+Pin 28 (PB4)  -> MAX7219 LOAD -> 74AHCT125 Pin 9 (10k pulldown to GND)
+Pin 29 (PB5)  -> SPI1_MOSI -> AD9833 Pin 6 & 74AHCT125 Pin 5
+Pin 30 (PB6)  <-> I2C1_SCL -> MCP23017 #1 & #2 (4.7k pull-up to +3.3V)
+Pin 31 (PB7)  <-> I2C1_SDA -> MCP23017 #1 & #2 (4.7k pull-up to +3.3V)
+Pin 32 (PB8)  -> AD9833 Pin 8 (FSYNC)
