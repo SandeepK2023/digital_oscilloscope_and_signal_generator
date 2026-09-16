@@ -1,0 +1,235 @@
+import os
+import zipfile
+
+# 1. SCHEMATIC SYMBOL (.kicad_sym) - Vendor Pinout (Common Anode on Pin 11)
+kicad_sym = """(kicad_symbol_lib (version 20231120) (generator kicad_symbol_editor)
+  (symbol "17SEG_CUSTOM_CA"
+    (pin_names (offset 0.5))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "DS" (at 0 15 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "17SEG_CUSTOM_CA" (at 0 13 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "17SEG_CUSTOM_CA:17SEG_CUSTOM_CA" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Description" "Custom 17-Segment Display (10-deg slant, CA on Pin 11)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "17SEG_CUSTOM_CA_0_1"
+      (rectangle (start -7.62 12.7) (end 7.62 -12.7) (stroke (width 0.254) (type default)) (fill (type background)))
+      (text "17-SEG CA" (at 0 0 0) (effects (font (size 1.0 1.0))))
+    )
+    (symbol "17SEG_CUSTOM_CA_1_1"
+      (pin passive line (at -10.16 10.16 0) (length 2.54) (name "A" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 7.62 0) (length 2.54) (name "M" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 5.08 0) (length 2.54) (name "K" (effects (font (size 1.0 1.0)))) (number "3" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 2.54 0) (length 2.54) (name "H" (effects (font (size 1.0 1.0)))) (number "4" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 0.00 0) (length 2.54) (name "U" (effects (font (size 1.0 1.0)))) (number "5" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 -2.54 0) (length 2.54) (name "S" (effects (font (size 1.0 1.0)))) (number "6" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 -5.08 0) (length 2.54) (name "T" (effects (font (size 1.0 1.0)))) (number "7" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 -7.62 0) (length 2.54) (name "G" (effects (font (size 1.0 1.0)))) (number "8" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at -10.16 -10.16 0) (length 2.54) (name "F" (effects (font (size 1.0 1.0)))) (number "9" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 -10.16 180) (length 2.54) (name "E" (effects (font (size 1.0 1.0)))) (number "10" (effects (font (size 1.0 1.0)))))
+      (pin power_in line (at 10.16 -7.62 180) (length 2.54) (name "COM_A" (effects (font (size 1.0 1.0)))) (number "11" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 -5.08 180) (length 2.54) (name "DP" (effects (font (size 1.0 1.0)))) (number "12" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 -2.54 180) (length 2.54) (name "D" (effects (font (size 1.0 1.0)))) (number "13" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 0.00 180) (length 2.54) (name "R" (effects (font (size 1.0 1.0)))) (number "14" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 2.54 180) (length 2.54) (name "P" (effects (font (size 1.0 1.0)))) (number "15" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 5.08 180) (length 2.54) (name "C" (effects (font (size 1.0 1.0)))) (number "16" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 7.62 180) (length 2.54) (name "N" (effects (font (size 1.0 1.0)))) (number "17" (effects (font (size 1.0 1.0)))))
+      (pin passive line (at 10.16 10.16 180) (length 2.54) (name "B" (effects (font (size 1.0 1.0)))) (number "18" (effects (font (size 1.0 1.0)))))
+    )
+  )
+)
+"""
+
+# 2. PCB FOOTPRINT (.kicad_mod) - Corrected Y-Coordinates (Pin 1 Top-Left, Pin 9 Bottom-Left)
+kicad_mod = """(footprint "17SEG_CUSTOM_CA"
+	(version 20240108)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(descr "Custom 17-segment alphanumeric display (LTP-537 form factor), 18-pin DIP, common anode")
+	(tags "17-segment alphanumeric 18-DIP THT LTP-537")
+	(property "Reference" "DS" (at 0 -14.0 0) (layer "F.SilkS")
+		(effects (font (size 1.27 1.27) (thickness 0.15)))
+	)
+	(property "Value" "17SEG_CUSTOM_CA" (at 0 14.0 0) (layer "F.Fab")
+		(effects (font (size 1.27 1.27) (thickness 0.15)))
+	)
+	(attr through_hole)
+	(fp_rect (start -8.0 -12.5) (end 8.0 12.5)
+		(stroke (width 0.2) (type default)) (fill no) (layer "F.SilkS")
+	)
+	(fp_circle (center -6.35 -10.16) (end -5.65 -10.16)
+		(stroke (width 0.2) (type default)) (fill no) (layer "F.SilkS")
+	)
+	(fp_text user "PIN 1" (at -6.35 -11.5 0) (layer "F.SilkS")
+		(effects (font (size 0.9 0.9) (thickness 0.15)))
+	)
+	(pad "1" thru_hole rect (at -6.35 -10.16) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "2" thru_hole oval (at -6.35 -7.62) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "3" thru_hole oval (at -6.35 -5.08) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "4" thru_hole oval (at -6.35 -2.54) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "5" thru_hole oval (at -6.35 0.00) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "6" thru_hole oval (at -6.35 2.54) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "7" thru_hole oval (at -6.35 5.08) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "8" thru_hole oval (at -6.35 7.62) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "9" thru_hole oval (at -6.35 10.16) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "10" thru_hole oval (at 6.35 10.16) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "11" thru_hole oval (at 6.35 7.62) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "12" thru_hole oval (at 6.35 5.08) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "13" thru_hole oval (at 6.35 2.54) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "14" thru_hole oval (at 6.35 0.00) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "15" thru_hole oval (at 6.35 -2.54) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "16" thru_hole oval (at 6.35 -5.08) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "17" thru_hole oval (at 6.35 -7.62) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(pad "18" thru_hole oval (at 6.35 -10.16) (size 1.8 1.8) (drill 0.9) (layers "*.Cu" "*.Mask"))
+	(model "${KIPRJMOD}/17SEG_CUSTOM_CA.wrl"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)
+"""
+
+# 3. 3D VRML MODEL (.wrl) - Translucent white body, black faceplate, 17 red slanted segments
+kicad_wrl = """#VRML V2.0 utf8
+# Custom 17-segment alphanumeric display (10 deg italic slant)
+# Body: Translucent White | Top Face: Black | 17 Segments: Red
+
+# Main Translucent White Body (16 x 25 x 8.9 mm)
+Transform {
+  translation 0.0 0.0 4.45
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.92 0.92 0.92
+          transparency 0.40
+        }
+      }
+      geometry Box { size 16.0 25.0 8.9 }
+    }
+  ]
+}
+
+# Black Faceplate (16 x 25 x 0.6 mm)
+Transform {
+  translation 0.0 0.0 9.2
+  children [
+    Shape {
+      appearance Appearance {
+        material Material {
+          diffuseColor 0.08 0.08 0.08
+        }
+      }
+      geometry Box { size 15.6 24.6 0.6 }
+    }
+  ]
+}
+
+# 10-degree Slanted 17 Segments (Red LED emission)
+Transform {
+  translation 0.0 0.0 9.55
+  rotation 0.0 0.0 1.0 -0.1745
+  children [
+    # Top Horizontals (A, B)
+    Transform { translation -1.9 5.3 0 children [ DEF SegH Shape { appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } } geometry Box { size 3.2 0.85 0.1 } } ] }
+    Transform { translation 1.9 5.3 0 children [ USE SegH ] }
+
+    # Bottom Horizontals (F, E)
+    Transform { translation -1.9 -5.3 0 children [ USE SegH ] }
+    Transform { translation 1.9 -5.3 0 children [ USE SegH ] }
+
+    # Center Horizontals (U, P)
+    Transform { translation -1.7 0.0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } } geometry Box { size 2.8 0.8 0.1 } } ] }
+    Transform { translation 1.7 0.0 0 children [ Shape { appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } } geometry Box { size 2.8 0.8 0.1 } } ] }
+
+    # Outer Verticals (H, C, G, D)
+    Transform { translation -3.6 2.7 0 children [ DEF SegV Shape { appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } } geometry Box { size 0.85 4.3 0.1 } } ] }
+    Transform { translation 3.6 2.7 0 children [ USE SegV ] }
+    Transform { translation -3.6 -2.7 0 children [ USE SegV ] }
+    Transform { translation 3.6 -2.7 0 children [ USE SegV ] }
+
+    # Inner Verticals (M, S)
+    Transform { translation 0.0 2.7 0 children [ USE SegV ] }
+    Transform { translation 0.0 -2.7 0 children [ USE SegV ] }
+
+    # Inner Diagonals (K, N, T, R)
+    Transform { translation -1.8 2.7 0 rotation 0 0 1 0.785 children [ DEF SegD Shape { appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } } geometry Box { size 0.7 3.8 0.1 } } ] }
+    Transform { translation 1.8 2.7 0 rotation 0 0 1 -0.785 children [ USE SegD ] }
+    Transform { translation -1.8 -2.7 0 rotation 0 0 1 -0.785 children [ USE SegD ] }
+    Transform { translation 1.8 -2.7 0 rotation 0 0 1 0.785 children [ USE SegD ] }
+
+    # Decimal Point (DP, dia 1.55 mm)
+    Transform {
+      translation 4.8 -5.3 0
+      children [
+        Shape {
+          appearance Appearance { material Material { diffuseColor 1.0 0.05 0.05 emissiveColor 0.6 0.0 0.0 } }
+          geometry Cylinder { radius 0.775 height 0.1 }
+        }
+      ]
+    }
+  ]
+}
+
+# 18 DIP Through-Hole Pins (Silver)
+Transform {
+  translation 0.0 0.0 -3.15
+  children [
+    Shape {
+      appearance Appearance {
+        material Material { diffuseColor 0.82 0.82 0.85 }
+      }
+      geometry IndexedLineSet {
+        coord Coordinate {
+          point [
+            -6.35 -10.16 0, -6.35 -10.16 -6.3,
+            -6.35 -7.62 0, -6.35 -7.62 -6.3,
+            -6.35 -5.08 0, -6.35 -5.08 -6.3,
+            -6.35 -2.54 0, -6.35 -2.54 -6.3,
+            -6.35  0.00 0, -6.35  0.00 -6.3,
+            -6.35  2.54 0, -6.35  2.54 -6.3,
+            -6.35  5.08 0, -6.35  5.08 -6.3,
+            -6.35  7.62 0, -6.35  7.62 -6.3,
+            -6.35  10.16 0, -6.35  10.16 -6.3,
+             6.35  10.16 0,  6.35  10.16 -6.3,
+             6.35  7.62 0,  6.35  7.62 -6.3,
+             6.35  5.08 0,  6.35  5.08 -6.3,
+             6.35  2.54 0,  6.35  2.54 -6.3,
+             6.35  0.00 0,  6.35  0.00 -6.3,
+             6.35 -2.54 0,  6.35 -2.54 -6.3,
+             6.35 -5.08 0,  6.35 -5.08 -6.3,
+             6.35 -7.62 0,  6.35 -7.62 -6.3,
+             6.35 -10.16 0,  6.35 -10.16 -6.3
+          ]
+        }
+        coordIndex [
+          0, 1, -1, 2, 3, -1, 4, 5, -1, 6, 7, -1, 8, 9, -1,
+          10, 11, -1, 12, 13, -1, 14, 15, -1, 16, 17, -1,
+          18, 19, -1, 20, 21, -1, 22, 23, -1, 24, 25, -1,
+          26, 27, -1, 28, 29, -1, 30, 31, -1, 32, 33, -1,
+          34, 35, -1
+        ]
+      }
+    }
+  ]
+}
+"""
+
+readme = """Custom 17-Segment Display Package
+- Pin 1 at Top-Left (-6.35, -10.16 mm), Pin 9 at Bottom-Left.
+- Pin 10 at Bottom-Right (6.35, 10.16 mm), Pin 18 at Top-Right.
+- Pin 11: Common Anode (COM_A).
+- 3D Model: 10-degree italic slant, translucent white body, black top face, red segments.
+"""
+
+zip_filename = "17SEG_CUSTOM_CA_KiCad.zip"
+folder = "17SEG_CUSTOM_CA"
+
+with zipfile.ZipFile(zip_filename, "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr(f"{folder}/17SEG_CUSTOM_CA.kicad_sym", kicad_sym)
+    z.writestr(f"{folder}/17SEG_CUSTOM_CA.kicad_mod", kicad_mod)
+    z.writestr(f"{folder}/17SEG_CUSTOM_CA.wrl", kicad_wrl)
+    z.writestr(f"{folder}/README.txt", readme)
+
+print(f"Created {zip_filename} successfully!")
