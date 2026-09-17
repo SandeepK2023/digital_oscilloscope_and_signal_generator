@@ -4,10 +4,11 @@
     fortyfive_degree
   )
   (rule
-    (width 200.0)
+    (width 300.0)
     (clearance 200.0)
-    (clearance 100.0 (type smd_to_turn_gap))
+    (clearance 150.0 (type smd_to_turn_gap))
     (clearance 50.0 (type smd))
+    (clearance 300.0 (type Power,Default))
     (clearance 500.0 (type "board_edge"))
   )
   (padstack "Via[0-1]_600:300_um"
@@ -19,35 +20,71 @@
     )
     (attach off)
   )
+  (padstack "Via[0-1]_800:400_um"
+    (shape
+      (circle F.Cu 800.0 0.0 0.0)
+    )
+    (shape
+      (circle B.Cu 800.0 0.0 0.0)
+    )
+    (attach off)
+  )
   (via 
     "Via[0-1]_600:300_um" "Via[0-1]_600:300_um" default
   )
+  (via 
+    "Via[0-1]_800:400_um" "Via[0-1]_800:400_um" default
+  )
+  (via 
+    "Via[0-1]_600:300_um-Power,Default" "Via[0-1]_600:300_um" Power,Default
+  )
+  (via 
+    "Via[0-1]_800:400_um-Power,Default" "Via[0-1]_800:400_um" Power,Default
+  )
   (viaRule
     default "Via[0-1]_600:300_um"
   )
   (viaRule
     default "Via[0-1]_600:300_um"
+  )
+  (viaRule
+    Power,Default "Via[0-1]_800:400_um-Power,Default"
   )
   (class default
-    GND "Net-(DS1-COM_K)" "Net-(Q1-B)" /n5v "Net-(U7-GPA5)" "Net-(SW9-C)" "Net-(SW10-B)" /3v3
-    "Net-(U7-~{RESET})" /FSYNC "/SPI1_SCK" "/MAX_LOAD" "/SPI1_MOSI" "/I2C1_SCL" "/I2C1_SDA" "Net-(U12-X0)"
-    "Net-(U12-X1)" /5v "Net-(J4-In)" "Net-(SW8-B)" "/SG_DSO" "Net-(U4-SEG_E)" "Net-(U4-SEG_D)" "Net-(U4-DIG_2)"
-    "Net-(U4-SEG_C)" "Net-(U4-SEG_DP)" "Net-(U4-SEG_B)" "Net-(U4-SEG_A)" "Net-(U4-SEG_F)" "Net-(U4-SEG_G)" "Net-(J5-In)" "Net-(U7-GPA1)"
-    "Net-(U4-ISET)" "unconnected-(J9-SUB2-Pad3)" "Net-(J9-CC1)" "Net-(J9-D-)" "Net-(J9-D+)" "unconnected-(J9-SUB1-Pad7)" "Net-(J9-Pin_8)" "Net-(D4-A)"
-    "Net-(U9-2IN-)" "/buff_in" "Net-(U9-1IN-)" "Net-(J1-Pin_7)" "Net-(U12-X2)" "Net-(U12-X3)" "Net-(D2-K)" "Net-(U4-DIG_0)"
-    "unconnected-(U4-DIG_4-Pad3)" "unconnected-(U4-DIG_6-Pad5)" "unconnected-(U4-DIG_3-Pad7)" "unconnected-(U4-DIG_7-Pad8)" "unconnected-(U4-DIG_5-Pad10)" "Net-(U4-DIG_1)" "unconnected-(U4-DOUT-Pad24)" "Net-(U10-PA5)"
-    "Net-(U6-CAP+)" "Net-(U6-CAP-)" "unconnected-(U6-LV-Pad6)" "unconnected-(U6-OSC-Pad7)" "Net-(J2-SWDIO)" "Net-(J2-SWCLK)" "/MCU_NRST" "Net-(DS1-N)"
-    "Net-(DS1-M)" "Net-(DS1-P)" "Net-(DS1-S)" "Net-(DS1-T)" "Net-(DS1-R)" "Net-(DS1-F)" "Net-(DS1-E)" "unconnected-(U5-NC-Pad11)"
-    "unconnected-(U5-NC-Pad14)" "Net-(U5-~{RESET})" "unconnected-(U5-INTB-Pad19)" "unconnected-(U5-INTA-Pad20)" "Net-(DS1-A)" "Net-(DS1-B)" "Net-(DS1-C)" "Net-(DS1-D)"
-    "Net-(DS1-G)" "Net-(DS1-H)" "Net-(DS1-U)" "Net-(DS1-K)" "Net-(D3-K)" "Net-(U7-GPA7)" "Net-(U12-X)" /MUX1
-    /MUX0 "Net-(D1-K)" "unconnected-(U7-GPB3-Pad4)" "unconnected-(U7-GPB4-Pad5)" "unconnected-(U7-GPB5-Pad6)" "unconnected-(U7-GPB6-Pad7)" "unconnected-(U7-GPB7-Pad8)" "unconnected-(U7-NC-Pad11)"
+    "Net-(DS1-R)" "Net-(U5-GPB4)" "Net-(U7-GPA5)" "Net-(SW9-C)" "Net-(SW10-B)" "Net-(U7-~{RESET})" /FSYNC "/SPI1_SCK"
+    "/MAX_LOAD" "/SPI1_MOSI" "/I2C1_SCL" "/I2C1_SDA" "Net-(U14-X6)" "Net-(U14-X5)" "Net-(U14-X4)" "Net-(R25-Pad1)"
+    "Net-(U11-2IN+)" "Net-(U12-X1)" "Net-(DS1-T)" "Net-(U5-GPB6)" "Net-(J4-In)" "Net-(SW8-B)" "/SG_DSO" "Net-(D6-K)"
+    "Net-(U4-SEG_E)" "Net-(U4-SEG_D)" "Net-(U4-DIG_2)" "Net-(U4-SEG_C)" "Net-(U4-SEG_DP)" "Net-(U4-SEG_B)" "Net-(U4-SEG_A)" "Net-(U4-SEG_F)"
+    "Net-(U4-SEG_G)" "Net-(U14-X)" "Net-(U14-X7)" /MUX4 /MUX3 /MUX2 "Net-(U14-X3)" "Net-(J13-Pin_1)"
+    "Net-(U14-X1)" "Net-(U14-X2)" "Net-(J5-In)" "Net-(U7-GPB1)" "Net-(D2-K)" "Net-(U7-GPA1)" "Net-(U4-ISET)" "unconnected-(J9-SUB2-Pad3)"
+    "Net-(J9-CC1)" "Net-(J9-D-)" "Net-(J9-D+)" "unconnected-(J9-SUB1-Pad7)" "Net-(J9-Pin_8)" "Net-(D4-A)" "Net-(DS1-B)" "Net-(U5-GPA1)"
+    "Net-(U11-2IN-)" "/buff_in" "Net-(J12-Pin_1)" "Net-(J10-Pin_1)" "Net-(U12-X2)" "Net-(U12-X3)" "Net-(J1-Pin_7)" "Net-(U5-GPB0)"
+    "Net-(U5-GPB1)" "Net-(U5-GPB2)" "Net-(U5-GPB3)" "Net-(U5-GPB5)" "Net-(U5-GPB7)" "unconnected-(U5-NC-Pad11)" "unconnected-(U5-NC-Pad14)" "Net-(U5-~{RESET})"
+    "unconnected-(U5-INTB-Pad19)" "unconnected-(U5-INTA-Pad20)" "Net-(U5-GPA0)" "Net-(U5-GPA2)" "Net-(U5-GPA3)" "Net-(U5-GPA4)" "Net-(U5-GPA5)" "Net-(U5-GPA6)"
+    "Net-(U5-GPA7)" "Net-(U7-GPB0)" "Net-(D1-K)" "Net-(U4-DIG_0)" "unconnected-(U4-DIG_4-Pad3)" "unconnected-(U4-DIG_6-Pad5)" "unconnected-(U4-DIG_3-Pad7)" "unconnected-(U4-DIG_7-Pad8)"
+    "unconnected-(U4-DIG_5-Pad10)" "Net-(U4-DIG_1)" "unconnected-(U4-DOUT-Pad24)" "Net-(U10-PA5)" "Net-(DS1-M)" "Net-(U6-CAP+)" "Net-(U6-CAP-)" "unconnected-(U6-LV-Pad6)"
+    "unconnected-(U6-OSC-Pad7)" "Net-(J2-SWDIO)" "Net-(J2-SWCLK)" "/MCU_NRST" "Net-(U7-GPB3)" "Net-(DS1-D)" "Net-(D3-K)" "Net-(Q1-B)"
+    "Net-(U7-GPA7)" "Net-(DS1-E)" "Net-(DS1-A)" "Net-(DS1-K)" "Net-(DS1-H)" "Net-(DS1-U)" "Net-(DS1-S)" "Net-(DS1-G)"
+    "Net-(DS1-F)" "Net-(DS1-COM_A)" "Net-(DS1-DP)" "Net-(DS1-P)" "Net-(DS1-C)" "Net-(DS1-N)" "Net-(U12-X)" /MUX1
+    /MUX0 "/ADC_IN" "Net-(U7-GPB2)" "unconnected-(U7-GPB4-Pad5)" "unconnected-(U7-GPB5-Pad6)" "unconnected-(U7-GPB6-Pad7)" "unconnected-(U7-GPB7-Pad8)" "unconnected-(U7-NC-Pad11)"
     "unconnected-(U7-NC-Pad14)" "unconnected-(U7-INTB-Pad19)" "Net-(U10-PB9)" "Net-(U7-GPA0)" "Net-(U7-GPA2)" "Net-(U7-GPA3)" "Net-(U7-GPA4)" "Net-(U7-GPA6)"
-    "/ADC_IN" "Net-(DS1-DP)" "unconnected-(U10-PC14-Pad2)" "unconnected-(U10-PC15-Pad3)" "unconnected-(U10-PA1-Pad8)" "unconnected-(U10-PA4-Pad11)" "unconnected-(U10-PA6-Pad13)" "unconnected-(U10-PA7-Pad14)"
-    "unconnected-(U10-PB0-Pad15)" "unconnected-(U10-PB1-Pad16)" "unconnected-(U10-PA8-Pad18)" "unconnected-(U10-PC6-Pad20)" "/USB_out" "unconnected-(U10-PB8-Pad32)"
+    "unconnected-(U10-PC14-Pad2)" "unconnected-(U10-PC15-Pad3)" "unconnected-(U10-PA0-Pad7)" "unconnected-(U10-PA1-Pad8)" "unconnected-(U10-PA2-Pad9)" "unconnected-(U10-PA4-Pad11)" "unconnected-(U10-PA8-Pad18)" "unconnected-(U10-PC6-Pad20)"
+    "unconnected-(U10-PA15-Pad26)"
     (clearance_class default)
     (via_rule default)
     (rule
-      (width 200.0)
+      (width 300.0)
+    )
+    (circuit 
+      (use_layer F.Cu B.Cu)
+    )
+  )
+  (class Power,Default
+    GND /n5v /3v3 /5v
+    (clearance_class Power,Default)
+    (via_rule Power,Default)
+    (rule
+      (width 700.0)
     )
     (circuit 
       (use_layer F.Cu B.Cu)

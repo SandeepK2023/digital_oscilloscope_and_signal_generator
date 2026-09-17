@@ -528,7 +528,7 @@
         "wire_width": 6
       },
       {
-        "clearance": 0.3,
+        "clearance": 0.2,
         "line_style": 1,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
