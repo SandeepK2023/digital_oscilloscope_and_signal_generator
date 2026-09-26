@@ -1,0 +1,8 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "7SEG") (type "KiCad") (uri "${KIPRJMOD}/External_libraries/17SEG_CUSTOM_CA_KiCad/17SEG_CUSTOM_CA") (options "") (descr ""))
+	(lib (name "LDSC512RI") (type "KiCad") (uri "${KIPRJMOD}/External_libraries/LDSC512RI") (options "") (descr ""))
+	(lib (name "LTP537") (type "KiCad") (uri "${KIPRJMOD}/External_libraries/LTP537_KiCad/LTP537") (options "") (descr ""))
+	(lib (name "MAX7219") (type "KiCad") (uri "${KIPRJMOD}/External_libraries/MAX7219_KiCad") (options "") (descr ""))
+	(lib (name "TLV2372ID") (type "KiCad") (uri "${KIPRJMOD}/External_libraries/TLV2372ID") (options "") (descr ""))
+)
