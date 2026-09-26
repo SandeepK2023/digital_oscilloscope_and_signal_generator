@@ -28,4 +28,10 @@
   (pad "1" thru_hole rect (at -3 0) (size 1.9 1.9) (drill 1.1) (layers *.Cu *.Mask))
   (pad "2" thru_hole circle (at 0 0) (size 1.9 1.9) (drill 1.1) (layers *.Cu *.Mask))
   (pad "3" thru_hole circle (at 3 0) (size 1.9 1.9) (drill 1.1) (layers *.Cu *.Mask))
+
+(model "${KIPRJMOD}/External_libraries/Custom_Switches.pretty/SW_SPDT_Slide_10x5_P3.00mm.wrl"
+    (offset (xyz 0 0 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )
