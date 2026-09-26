@@ -4837,7 +4837,7 @@
 		(tags "switch single-pole opposite-side-connection double-throw SPDT würth wurth")
 		(property "Reference" "SW8"
 			(at 0 -2.54 0)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "249e5501-afe8-4074-ac02-e7bde8afce40")
 			(effects
 				(font
@@ -13398,20 +13398,21 @@
 		(tags "Through hole pin header THT 1x01 2.54mm single row")
 		(property "Reference" "J11"
 			(at 0 -2.38 0)
-			(layer "F.SilkS")
-			(uuid "3f622bff-8e7e-4a95-8ee2-2b40168c2bf0")
+			(layer "B.SilkS")
+			(uuid "606883ff-24f6-4e62-b752-21618dcb7639")
 			(effects
 				(font
 					(size 1 1)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 		(property "Value" "Conn_01x01_Pin"
 			(at 0 2.38 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "076b315d-da05-465b-98d5-97620c1351fd")
+			(uuid "17962770-96ae-4cfb-a0be-c7f7c0d2a8cb")
 			(effects
 				(font
 					(size 1 1)
@@ -13423,7 +13424,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "128725a4-b2e1-4875-b461-64568b456658")
+			(uuid "e459e70c-5746-47bb-81a3-a560da642d93")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13434,7 +13435,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5f5c4d0a-b199-40c2-b00b-ce0d9a9dc649")
+			(uuid "d1affa03-331a-475e-b1bb-e3b2f4210913")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17588,7 +17589,7 @@
 			(uuid "30e25d93-d1f2-4071-aeef-dea85509739a")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5 7.3 90)
+			(at 0 4.49 180)
 			(layer "F.Fab")
 			(uuid "24982451-77f3-4e8f-a364-d26127241a28")
 			(effects
@@ -24994,21 +24995,22 @@
 		(descr "Through hole straight pin header, 1x01, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x01 2.54mm single row")
 		(property "Reference" "J12"
-			(at 0 -2.38 0)
-			(layer "F.SilkS")
-			(uuid "b294b229-7c9f-4677-9c63-7f5d542ee403")
+			(at 0.06 -2.38 0)
+			(layer "B.SilkS")
+			(uuid "74cad915-96c9-45ac-820b-8f7b74182127")
 			(effects
 				(font
 					(size 1 1)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 		(property "Value" "Conn_01x01_Pin"
 			(at 0 2.38 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "60804416-66ba-46e3-8583-04986f3d3481")
+			(uuid "0a0b5b35-9997-4e32-9309-9faca53f4790")
 			(effects
 				(font
 					(size 1 1)
@@ -25020,7 +25022,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "27ef55bf-7307-4540-94cb-711395482a88")
+			(uuid "89bb2065-d0d3-4b7e-a037-7acf8f87d7ad")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25031,7 +25033,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "157dd35b-1036-453d-9462-6fe5cd375136")
+			(uuid "2c39d66b-5aea-4c46-ae88-fea94ba068a3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25397,20 +25399,21 @@
 		(tags "Through hole pin header THT 1x01 2.54mm single row")
 		(property "Reference" "J13"
 			(at 0 -2.38 0)
-			(layer "F.SilkS")
-			(uuid "91a5ebbb-5214-4eed-a8ed-24f3dffbe71d")
+			(layer "B.SilkS")
+			(uuid "e85b527b-ba13-49b0-8f74-c1331484dee9")
 			(effects
 				(font
 					(size 1 1)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 		(property "Value" "Conn_01x01_Pin"
 			(at 0 2.38 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7d599454-0bfe-4989-891f-084c6d23b486")
+			(uuid "0507abb2-1319-45e4-897f-6e0e7b0d64d9")
 			(effects
 				(font
 					(size 1 1)
@@ -25422,7 +25425,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "3ddc572a-d73f-43d9-afbc-28f83c816d0b")
+			(uuid "eb33dd3a-cd4c-4b3c-8846-21d0e0c42312")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25433,7 +25436,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "c737e0ef-e3d2-4d0a-9dca-e15978fb97bd")
+			(uuid "7913b42c-7f07-4de1-b9b3-30b684a47b24")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -44191,20 +44194,21 @@
 		(tags "Through hole pin header THT 1x01 2.54mm single row")
 		(property "Reference" "J10"
 			(at 0 -2.38 0)
-			(layer "F.SilkS")
-			(uuid "e325a795-dd18-4a25-8a32-7f4a6d8f02b9")
+			(layer "B.SilkS")
+			(uuid "a61a1c20-4a03-4f52-9956-95b1e5def3b8")
 			(effects
 				(font
 					(size 1 1)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 		(property "Value" "Conn_01x01_Pin"
 			(at 0 2.38 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "53882161-8053-4c18-8ded-e53a1b5823fb")
+			(uuid "31d3d9aa-93e5-4675-9e24-e1f4dce8c745")
 			(effects
 				(font
 					(size 1 1)
@@ -44216,7 +44220,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7fd55706-27c9-4d6b-bcb2-3249243d146a")
+			(uuid "512e0dfc-3155-41c5-ae12-d0128f83a179")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -44227,7 +44231,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "bbea3c11-56d0-4466-8f5c-8953550eebc8")
+			(uuid "cd103559-ad8c-48d0-a028-2e8b8d1089a4")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -46080,6 +46084,16 @@
 		(uuid "f9c1981d-6eee-4cdd-9201-7d4685b5f7da")
 	)
 	(gr_line
+		(start 153.48 45.34)
+		(end 155.815 45.34)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "d8d1f148-8570-4c74-a6f3-703324141429")
+	)
+	(gr_line
 		(start 44.28 21.66)
 		(end 44.28 21.88)
 		(stroke
@@ -46158,6 +46172,54 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "30a08f2a-1fbf-49f1-a284-4f5a1f3e6b90")
+	)
+	(gr_text "PWM"
+		(at 63.94 22.94 0)
+		(layer "F.SilkS")
+		(uuid "e1a19de5-7723-4bba-a11c-9fb39c0e4143")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "SG_OG"
+		(at 67.45 22.87 0)
+		(layer "F.SilkS")
+		(uuid "58a8a7d5-bc21-4079-bf8b-8eda53f5617d")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "SG_G"
+		(at 71.76 22.83 0)
+		(layer "F.SilkS")
+		(uuid "8a37929c-6a4d-4c51-b3a8-070e0d4c45a7")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "SG"
+		(at 76.22 22.82 0)
+		(layer "F.SilkS")
+		(uuid "8677ad5a-8860-418a-93cd-46617e1f71fb")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
 	)
 	(gr_text "FSYNC"
 		(at 94 30.5 0)
@@ -46243,10 +46305,10 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "SCK\n"
-		(at 159.5 39.5 0)
+	(gr_text "MXLD"
+		(at 159.43 42.02 0)
 		(layer "F.SilkS")
-		(uuid "714dd0d6-445e-432a-a0ad-fb8077925975")
+		(uuid "4f825584-72fc-4ca4-8a87-a55b403c1bcd")
 		(effects
 			(font
 				(size 0.5 0.5)
@@ -46255,10 +46317,10 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "LOAD"
-		(at 159.5 42 0)
+	(gr_text "SCK\n"
+		(at 159.5 39.5 0)
 		(layer "F.SilkS")
-		(uuid "4f825584-72fc-4ca4-8a87-a55b403c1bcd")
+		(uuid "714dd0d6-445e-432a-a0ad-fb8077925975")
 		(effects
 			(font
 				(size 0.5 0.5)
@@ -46303,6 +46365,18 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "nRST"
+		(at 44.26 94.28 0)
+		(layer "F.SilkS")
+		(uuid "9eaa7048-3ca7-4565-ba16-23bbae4e47ea")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
 	(gr_text "GND"
 		(at 44.57 97.04 0)
 		(layer "F.SilkS")
@@ -46339,18 +46413,6 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "RST"
-		(at 44.76 94.28 0)
-		(layer "F.SilkS")
-		(uuid "9eaa7048-3ca7-4565-ba16-23bbae4e47ea")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.1)
-			)
-			(justify left bottom)
-		)
-	)
 	(gr_text "IO"
 		(at 45.56 102.09 0)
 		(layer "F.SilkS")
@@ -46363,10 +46425,70 @@
 			(justify left bottom)
 		)
 	)
+	(gr_text "-"
+		(at 50.17 33.96 0)
+		(layer "F.SilkS")
+		(uuid "0bf93f6a-cb30-4061-8bb5-86b66d043475")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Sig+"
+		(at 54.05 34.09 0)
+		(layer "F.SilkS")
+		(uuid "e8af7028-4592-44fb-8a6f-639ffa77cff8")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "-"
+		(at 59.99 147.04 0)
+		(layer "F.SilkS")
+		(uuid "34bf2f1b-dba0-4faf-b663-c46714c2a5ec")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Sig+"
+		(at 64.88 147.01 0)
+		(layer "F.SilkS")
+		(uuid "c1e4ab4c-5c92-4e66-a560-688d1a323331")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
 	(gr_text "TOP\n"
 		(at 142 25 0)
 		(layer "F.SilkS")
 		(uuid "4c313c05-ad74-419d-90d2-e21d9c070ffa")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "RESET"
+		(at 48.51 72.57 90)
+		(layer "F.SilkS")
+		(uuid "58da5c0a-26d4-4807-bec3-bb28fe1126a3")
 		(effects
 			(font
 				(size 1 1)
@@ -46415,6 +46537,30 @@
 		(at 138 114.5 90)
 		(layer "F.SilkS")
 		(uuid "34e6751b-41e9-4667-900b-130d337b3472")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "SPI"
+		(at 155.88 44.315 90)
+		(layer "F.SilkS")
+		(uuid "910c96bc-d95d-4e9d-83ed-09325895ea82")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.1)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "I2C"
+		(at 155.9 48.45 90)
+		(layer "F.SilkS")
+		(uuid "a22bafa3-7674-4883-944a-24b780d28000")
 		(effects
 			(font
 				(size 1 1)
@@ -61519,7 +61665,7 @@
 				(xy 77.9152 120.634371) (xy 77.9152 118.964814) (xy 77.934885 118.897775) (xy 77.987689 118.85202)
 				(xy 78.056847 118.842076) (xy 78.077519 118.846883) (xy 78.265582 118.90799) (xy 78.467683 118.94)
 				(xy 78.672317 118.94) (xy 78.874417 118.90799) (xy 79.069031 118.844755) (xy 79.251349 118.751859)
-				(xy 79.295922 118.719474) (xy 78.616447 118.04) (xy 78.622661 118.04) (xy 78.724394 118.012741)
+				(xy 79.295921 118.719474) (xy 78.616447 118.04) (xy 78.622661 118.04) (xy 78.724394 118.012741)
 				(xy 78.815606 117.96008) (xy 78.89008 117.885606) (xy 78.942741 117.794394) (xy 78.97 117.692661)
 				(xy 78.97 117.686447) (xy 79.649474 118.365921) (xy 79.681861 118.321347) (xy 79.681861 118.321346)
 				(xy 79.729515 118.22782) (xy 79.777489 118.177024) (xy 79.84531 118.160228) (xy 79.911445 118.182765)

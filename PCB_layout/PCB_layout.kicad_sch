@@ -8985,7 +8985,7 @@
 	)
 	(text "SigGen_O_G"
 		(exclude_from_sim no)
-		(at 140.462 143.764 0)
+		(at 141.224 153.924 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -9005,7 +9005,7 @@
 	)
 	(text "SigGen_Gain"
 		(exclude_from_sim no)
-		(at 141.732 153.924 0)
+		(at 140.208 143.51 0)
 		(effects
 			(font
 				(size 1.27 1.27)
