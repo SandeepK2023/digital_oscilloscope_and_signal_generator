@@ -24520,7 +24520,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
+		(property "Footprint" "Custom_Switches:SW_SPDT_Slide_10x5_P3.00mm"
 			(at 482.6 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -27908,7 +27908,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
+		(property "Footprint" "Custom_Switches:SW_SPDT_Slide_10x5_P3.00mm"
 			(at 60.96 168.91 0)
 			(hide yes)
 			(show_name no)
@@ -30607,7 +30607,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_Slide-03_Wuerth-WS-SLTV_10x2.5x6.4_P2.54mm"
+		(property "Footprint" "Custom_Switches:SW_SPDT_Slide_10x5_P3.00mm"
 			(at 444.5 246.38 0)
 			(hide yes)
 			(show_name no)
