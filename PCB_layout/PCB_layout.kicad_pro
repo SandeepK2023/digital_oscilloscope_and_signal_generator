@@ -576,7 +576,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "PCB_output_files/",
       "specctra_dsn": "PCB_layout.dsn",
       "step": "",
       "vrml": ""
