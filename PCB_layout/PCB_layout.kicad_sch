@@ -20057,7 +20057,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 166.37 0)
 			(hide yes)
 			(show_name no)
@@ -20381,7 +20381,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 180.34 0)
 			(hide yes)
 			(show_name no)
@@ -21883,7 +21883,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 153.67 0)
 			(hide yes)
 			(show_name no)
@@ -23889,7 +23889,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -25444,7 +25444,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 166.37 0)
 			(hide yes)
 			(show_name no)
@@ -29274,7 +29274,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH-12mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
 			(at 441.96 152.4 0)
 			(hide yes)
 			(show_name no)
