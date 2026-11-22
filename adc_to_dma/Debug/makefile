@@ -66,8 +66,8 @@ all: main-build
 main-build: adc_to_dma.elf secondary-outputs
 
 # Tool invocations
-adc_to_dma.elf adc_to_dma.map: $(OBJS) $(USER_OBJS) C:\SANDEEP\IIT\ Bhubaneswar\4th\ year\Semester\ 7\ESD\ lab\Codes\digital_oscilloscope_and_signal_generator\adc_to_dma\STM32F401CBUX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "adc_to_dma.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\SANDEEP\IIT Bhubaneswar\4th year\Semester 7\ESD lab\Codes\digital_oscilloscope_and_signal_generator\adc_to_dma\STM32F401CBUX_FLASH.ld" --specs=nosys.specs -Wl,-Map="adc_to_dma.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+adc_to_dma.elf adc_to_dma.map: $(OBJS) $(USER_OBJS) D:\STMCode\digital_oscilloscope_and_signal_generator\adc_to_dma\STM32F401CBUX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "adc_to_dma.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"D:\STMCode\digital_oscilloscope_and_signal_generator\adc_to_dma\STM32F401CBUX_FLASH.ld" --specs=nosys.specs -Wl,-Map="adc_to_dma.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
