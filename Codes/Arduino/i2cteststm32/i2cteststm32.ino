@@ -6,7 +6,8 @@
  * ============================================================================
  * 
  * Hardware Architecture & Pin Map:
- *   - UART Console & DSO Stream: USART1 on PB7 (RX) and PB6 (TX) @ 115200 baud
+ *   - UART Console & DSO Stream: USART1 on PB7 (RX) and PB6 (TX)
+ *     Supports up to 2,000,000 baud (2 Mbaud) for ultra-fast streaming!
  *   - DSO Analog Input         : PA3 (ADC1_IN3) via Analog Front End (AFE)
  *   - DSO AFE Range/Gain MUX   : U12 (CD4051) -> MUX0 (PB2), MUX1 (PB1)
  *   - Signal Gen Amplitude MUX : U14 (CD4051) -> MUX2 (PB0), MUX3 (PA7), MUX4 (PA6)
@@ -14,21 +15,28 @@
  *   - 3-Digit 7-Seg (MAX7219)  : PB4 (LOAD/CS), PB3 (SCK), PB5 (MOSI)
  *   - DC Offset Bias DAC       : PA5 (DAC1_OUT2) -> sets mid-rail bias (1.65V)
  *   - (MCP23017, buttons, and 17-seg displays are completely excluded per request)
+ * 
+ * High-Speed Transfer Features:
+ *   - Configurable Baud Rate up to 2 Mbaud ('baud 115200' .. 'baud 2000000')
+ *   - Ultra-Compact Framed Binary Stream ('bin'): 2 bytes/sample (50k-100k SPS continuous)
+ *   - Fast ASCII Plotter Mode ('ascii'): direct buffer writes for Arduino Serial Plotter
+ *   - High-Speed RAM Burst Capture ('burst <samples>'): captures at >500 kSPS into RAM
  * ============================================================================
  */
 
 #include <Arduino.h>
+#include <stm32g0xx_ll_adc.h>
+#include <stm32g0xx_ll_bus.h>
+#include <stm32g0xx_ll_rcc.h>
 
 /* ========================================================================= */
 /* --- Hardware Pin Definitions ---                                          */
 /* ========================================================================= */
 
 // UART on PB6 / PB7 (USART1)
-// Connect PB6 (STM32 TX) -> USB-UART Adapter RX
-// Connect PB7 (STM32 RX) -> USB-UART Adapter TX
 #define UART_TX_PIN         PB6
 #define UART_RX_PIN         PB7
-#define UART_BAUD_RATE      115200
+#define DEFAULT_BAUD_RATE   2000000 // 2,000,000 baud (2 Mbaud) for ultra-high speed streaming!
 
 // Analog Front End (AFE) Multiplexers
 #define MUX0_PIN            PB2   // U12 Channel Select Bit 0 (DSO Range)
@@ -59,7 +67,6 @@
 #endif
 
 // HardwareSerial Name(RX_Pin, TX_Pin);
-// Maps to USART1 on PB7 (RX) and PB6 (TX)
 HardwareSerial Serial1_Custom(UART_RX_PIN, UART_TX_PIN);
 
 /* ========================================================================= */
@@ -74,22 +81,30 @@ enum WaveformType {
 
 // Signal Generator Settings
 WaveformType current_wave     = WAVE_SINE;
-uint32_t     current_freq_hz  = 1000;  // Default 1.00 kHz
-uint8_t      current_sg_amp   = 7;     // Full amplitude (tap 7 of U14)
+uint32_t     current_freq_hz  = 1000;    // Default 1.00 kHz
+uint8_t      current_sg_amp   = 7;       // Full amplitude (tap 7 of U14)
 
 // DSO Settings
-uint8_t      current_dso_gain = 0;     // DSO input range (tap 0 of U12)
-bool         dso_streaming    = true;  // Continuous streaming enabled by default
-bool         dso_output_volts = false; // true = 0.00-3.30V, false = raw 0-4095
+uint8_t      current_dso_gain = 0;       // DSO input range (tap 0 of U12)
+uint16_t     current_dc_offset = 2048;   // PA5 DAC DC Offset Bias (0..4095, default 2048 = ~1.65V)
+bool         dso_streaming    = true;    // Continuous streaming enabled by default
+bool         dso_output_volts = false;   // true = 0.00-3.30V, false = raw 0-4095
+bool         dso_binary_mode  = true;    // Default: ultra-fast 2-byte framed binary stream (100 kSPS)
+uint32_t     active_baud_rate = DEFAULT_BAUD_RATE;
 uint32_t     last_sample_us   = 0;
-uint16_t     sample_interval_us = 100; // ~10 kHz sample rate for stream
+uint16_t     sample_interval_us = 10;    // 10 us = 100 kSPS maximum continuous rate!
 
 // 7-Segment Display Tracking
-int          custom_disp_val  = -1;    // -1 = show frequency automatically
+int          custom_disp_val  = -1;      // -1 = show frequency automatically
 
-// Buffer for Oscilloscope Frame Capture
-#define DSO_BUF_SIZE 128
-uint16_t dso_buffer[DSO_BUF_SIZE];
+// High-Speed Burst RAM Buffer (1024 samples = 2 KB)
+#define BURST_MAX_SAMPLES 1024
+uint16_t burst_buffer[BURST_MAX_SAMPLES];
+
+// Stream TX Packet Chunk Buffer (for zero-latency block writes)
+#define TX_CHUNK_SIZE 64
+uint8_t tx_chunk_buf[TX_CHUNK_SIZE * 2];
+uint8_t tx_chunk_idx = 0;
 
 /* ========================================================================= */
 /* --- Forward Declarations ---                                              */
@@ -99,6 +114,7 @@ void ad9833Init();
 void ad9833Update();
 void setSignalGenAmplitude(uint8_t amp);
 void setDsoGain(uint8_t gain);
+void setDcOffset(uint16_t dac_val);
 void max7219Init();
 void max7219Write(uint8_t reg, uint8_t data);
 void showFrequencyOn7Seg(uint32_t freq_hz);
@@ -108,6 +124,7 @@ void executeCommand(char *cmd);
 void printHelp();
 void printStatus();
 void captureAndPlotFrame();
+void captureBurst(uint16_t count, bool output_csv);
 
 /* ========================================================================= */
 /* --- AD9833 DDS Signal Generator Driver (Shared SPI) ---                   */
@@ -117,7 +134,7 @@ void ad9833Write(uint16_t data) {
   // Ensure MAX7219 is unselected
   digitalWrite(MAX7219_LOAD_PIN, HIGH);
 
-  // AD9833 requires FSYNC LOW during 16-bit transmission (CPOL=1, CPHA=0)
+  // AD9833 requires FSYNC LOW during 16-bit transmission
   digitalWrite(AD9833_FSYNC_PIN, LOW);
   delayMicroseconds(1);
 
@@ -224,24 +241,19 @@ void showFrequencyOn7Seg(uint32_t freq_hz) {
   }
 
   if (freq_hz < 1000) {
-    // Under 1 kHz: show directly in Hz (e.g. 500 Hz -> "500")
     showNumberOn7Seg((int)freq_hz, 0x00);
   } else if (freq_hz < 10000) {
-    // 1.00 kHz to 9.99 kHz: show in kHz with DP on digit 1 (e.g. 1500 Hz -> "1.50")
     int val = (int)(freq_hz / 10);
-    showNumberOn7Seg(val, 0x01); // DP on digit 1
+    showNumberOn7Seg(val, 0x01); // DP on digit 1 (e.g. 1.50 kHz)
   } else if (freq_hz < 100000) {
-    // 10.0 kHz to 99.9 kHz: show in kHz with DP on digit 2 (e.g. 25000 Hz -> "25.0")
     int val = (int)(freq_hz / 100);
-    showNumberOn7Seg(val, 0x02); // DP on digit 2
+    showNumberOn7Seg(val, 0x02); // DP on digit 2 (e.g. 25.0 kHz)
   } else if (freq_hz < 1000000) {
-    // 100 kHz to 999 kHz: show in kHz (e.g. 450 kHz -> "450")
     int val = (int)(freq_hz / 1000);
-    showNumberOn7Seg(val, 0x00);
+    showNumberOn7Seg(val, 0x00); // (e.g. 450 kHz)
   } else {
-    // >= 1 MHz: show in MHz with DP on digit 1 (e.g. 1.25 MHz -> "1.25")
     int val = (int)(freq_hz / 10000);
-    showNumberOn7Seg(val, 0x01);
+    showNumberOn7Seg(val, 0x01); // (e.g. 1.25 MHz)
   }
 }
 
@@ -250,7 +262,6 @@ void showFrequencyOn7Seg(uint32_t freq_hz) {
 /* ========================================================================= */
 
 void setDsoGain(uint8_t gain) {
-  // U12 (CD4051): Controls input attenuator / gain taps
   gain &= 0x03;
   current_dso_gain = gain;
   digitalWrite(MUX0_PIN, (gain & 0x01) ? HIGH : LOW);
@@ -258,12 +269,63 @@ void setDsoGain(uint8_t gain) {
 }
 
 void setSignalGenAmplitude(uint8_t amp) {
-  // U14 (CD4051): Controls AD9833 output resistor ladder attenuation
   amp &= 0x07;
   current_sg_amp = amp;
   digitalWrite(MUX2_PIN, (amp & 0x01) ? HIGH : LOW);
   digitalWrite(MUX3_PIN, (amp & 0x02) ? HIGH : LOW);
   digitalWrite(MUX4_PIN, (amp & 0x04) ? HIGH : LOW);
+}
+
+void setDcOffset(uint16_t dac_val) {
+  if (dac_val > 4095) dac_val = 4095;
+  current_dc_offset = dac_val;
+  analogWrite(DAC_OFFSET_PIN, current_dc_offset);
+}
+
+void setupFastADC() {
+  // 1. Enable ADC peripheral clock
+  __HAL_RCC_ADC_CLK_ENABLE();
+
+  // 2. Configure PA3 as analog input
+  pinMode(ADC_INPUT_PIN, INPUT_ANALOG);
+
+  // 3. Enable ADC internal voltage regulator
+  LL_ADC_EnableInternalRegulator(ADC1);
+  delayMicroseconds(30);
+
+  // 4. ADC Calibration (executed once at boot, NOT on every read!)
+  LL_ADC_StartCalibration(ADC1);
+  while (LL_ADC_IsCalibrationOnGoing(ADC1)) {}
+  delayMicroseconds(10);
+
+  // 5. Configure ADC Clock & Resolution (12-bit)
+  LL_ADC_SetCommonClock(__LL_ADC_COMMON_INSTANCE(ADC1), LL_ADC_CLOCK_SYNC_PCLK_DIV2);
+  LL_ADC_SetResolution(ADC1, LL_ADC_RESOLUTION_12B);
+  LL_ADC_SetDataAlignment(ADC1, LL_ADC_DATA_ALIGN_RIGHT);
+  LL_ADC_SetLowPowerMode(ADC1, LL_ADC_LP_MODE_NONE);
+  LL_ADC_SetTriggerFrequencyMode(ADC1, LL_ADC_TRIGGER_FREQ_HIGH);
+
+  // 6. Channel PA3 (ADC1_IN3)
+  LL_ADC_REG_SetSequencerConfigurable(ADC1, LL_ADC_REG_SEQ_FIXED);
+  LL_ADC_REG_SetSequencerChannels(ADC1, LL_ADC_CHANNEL_3);
+  LL_ADC_SetSamplingTimeCommonChannels(ADC1, LL_ADC_SAMPLINGTIME_COMMON_1, LL_ADC_SAMPLINGTIME_3CYCLES_5);
+  LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_3, LL_ADC_SAMPLINGTIME_COMMON_1);
+
+  // 7. Continuous Hardware Mode: ADC converts non-stop at 2 MSPS in background!
+  LL_ADC_REG_SetContinuousMode(ADC1, LL_ADC_REG_CONV_CONTINUOUS);
+  LL_ADC_REG_SetOverrun(ADC1, LL_ADC_REG_OVR_DATA_OVERWRITTEN);
+
+  // 8. Enable ADC
+  LL_ADC_ClearFlag_ADRDY(ADC1);
+  LL_ADC_Enable(ADC1);
+  while (!LL_ADC_IsActiveFlag_ADRDY(ADC1)) {}
+
+  // 9. Start continuous hardware conversions
+  LL_ADC_REG_StartConversion(ADC1);
+}
+
+inline uint16_t readFastADC() {
+  return LL_ADC_REG_ReadConversionData12(ADC1);
 }
 
 void afeInit() {
@@ -276,14 +338,75 @@ void afeInit() {
   setDsoGain(current_dso_gain);
   setSignalGenAmplitude(current_sg_amp);
 
-  // Configure ADC pin PA3
-  pinMode(ADC_INPUT_PIN, INPUT_ANALOG);
-  analogReadResolution(12); // 12-bit ADC (0..4095)
+  // Initialize Ultra-Fast Hardware Continuous ADC on PA3 (12-bit, 2 MSPS background conversion)
+  setupFastADC();
 
   // Configure DC Offset Bias DAC (PA5) to mid-rail (~1.65V)
   pinMode(DAC_OFFSET_PIN, OUTPUT);
   analogWriteResolution(12);
-  analogWrite(DAC_OFFSET_PIN, 2048); // 1.65V DC Bias
+  setDcOffset(current_dc_offset);
+}
+
+/* ========================================================================= */
+/* --- High-Speed Burst Acquisition (>500 kSPS to RAM) ---                   */
+/* ========================================================================= */
+
+void captureBurst(uint16_t count, bool output_csv) {
+  if (count == 0 || count > BURST_MAX_SAMPLES) count = BURST_MAX_SAMPLES;
+
+  // 1. Wait for rising edge trigger (timeout 50ms)
+  uint32_t trigger_start = millis();
+  uint16_t prev = readFastADC();
+  bool triggered = false;
+  while (millis() - trigger_start < 50) {
+    uint16_t s = readFastADC();
+    if (prev < 2048 && s >= 2048) {
+      triggered = true;
+      break;
+    }
+    prev = s;
+  }
+
+  // 2. High-speed acquisition loop directly into SRAM buffer at hardware speed (up to 2 MSPS)
+  uint32_t t_start = micros();
+  for (uint16_t i = 0; i < count; i++) {
+    while (!LL_ADC_IsActiveFlag_EOC(ADC1)) {}
+    burst_buffer[i] = LL_ADC_REG_ReadConversionData12(ADC1);
+    LL_ADC_ClearFlag_EOC(ADC1);
+  }
+  uint32_t t_elapsed = micros() - t_start;
+  float actual_sps = (t_elapsed > 0) ? ((float)count * 1000000.0f / (float)t_elapsed) : 0.0f;
+
+  if (output_csv) {
+    Serial1_Custom.print(F("# BURST_FRAME: samples="));
+    Serial1_Custom.print(count);
+    Serial1_Custom.print(F(" span_us="));
+    Serial1_Custom.print(t_elapsed);
+    Serial1_Custom.print(F(" rate_sps="));
+    Serial1_Custom.print((uint32_t)actual_sps);
+    Serial1_Custom.print(F(" triggered="));
+    Serial1_Custom.println(triggered ? 1 : 0);
+
+    for (uint16_t i = 0; i < count; i++) {
+      Serial1_Custom.println(burst_buffer[i]);
+    }
+  } else {
+    // Ultra-fast framed binary dump: [0xFF, 0xFF] header + 2 bytes per sample + [0xFE, 0xFE] footer
+    uint8_t hdr[8] = { 0xFF, 0xFF, (uint8_t)(count >> 8), (uint8_t)(count & 0xFF),
+                       (uint8_t)(t_elapsed >> 24), (uint8_t)(t_elapsed >> 16),
+                       (uint8_t)(t_elapsed >> 8), (uint8_t)(t_elapsed & 0xFF) };
+    Serial1_Custom.write(hdr, 8);
+
+    for (uint16_t i = 0; i < count; i++) {
+      uint16_t s = burst_buffer[i];
+      uint8_t b[2];
+      b[0] = 0x80 | ((s >> 6) & 0x3F); // Bit 7 = 1 (Sync MSB)
+      b[1] = s & 0x3F;                 // Bit 7 = 0 (Data LSB)
+      Serial1_Custom.write(b, 2);
+    }
+    uint8_t ftr[2] = { 0xFE, 0xFE };
+    Serial1_Custom.write(ftr, 2);
+  }
 }
 
 /* ========================================================================= */
@@ -296,10 +419,9 @@ void captureAndPlotFrame() {
   // 1. Wait for rising-edge trigger across mid-point
   uint32_t trigger_start = millis();
   bool triggered = false;
-  uint16_t prev_sample = analogRead(ADC_INPUT_PIN);
-
+  uint16_t prev_sample = readFastADC();
   while (millis() - trigger_start < 50) {
-    uint16_t s = analogRead(ADC_INPUT_PIN);
+    uint16_t s = readFastADC();
     if (prev_sample < 2048 && s >= 2048) {
       triggered = true;
       break;
@@ -307,11 +429,12 @@ void captureAndPlotFrame() {
     prev_sample = s;
   }
 
-  // 2. High-speed burst acquisition of DSO_BUF_SIZE samples
+  // 2. High-speed burst acquisition of 128 samples
+  const uint16_t FRAME_SAMPLES = 128;
   uint32_t t_start = micros();
-  for (int i = 0; i < DSO_BUF_SIZE; i++) {
-    dso_buffer[i] = analogRead(ADC_INPUT_PIN);
-    delayMicroseconds(10); // ~50 kHz acquisition
+  for (int i = 0; i < FRAME_SAMPLES; i++) {
+    burst_buffer[i] = readFastADC();
+    delayMicroseconds(10);
   }
   uint32_t t_elapsed = micros() - t_start;
 
@@ -321,17 +444,17 @@ void captureAndPlotFrame() {
   uint32_t sum = 0;
   int zero_crossings = 0;
 
-  for (int i = 0; i < DSO_BUF_SIZE; i++) {
-    uint16_t v = dso_buffer[i];
+  for (int i = 0; i < FRAME_SAMPLES; i++) {
+    uint16_t v = burst_buffer[i];
     if (v < v_min) v_min = v;
     if (v > v_max) v_max = v;
     sum += v;
-    if (i > 0 && dso_buffer[i-1] < 2048 && v >= 2048) {
+    if (i > 0 && burst_buffer[i-1] < 2048 && v >= 2048) {
       zero_crossings++;
     }
   }
 
-  float v_avg_v = (sum / (float)DSO_BUF_SIZE) * 3.3f / 4095.0f;
+  float v_avg_v = (sum / (float)FRAME_SAMPLES) * 3.3f / 4095.0f;
   float v_pp_v  = (v_max - v_min) * 3.3f / 4095.0f;
   float f_est_hz = (zero_crossings > 1) ? ((float)(zero_crossings - 1) / (t_elapsed / 1000000.0f)) : 0.0f;
 
@@ -348,19 +471,18 @@ void captureAndPlotFrame() {
   // 4. Render ASCII Oscilloscope Waveform (16 rows x 64 columns)
   Serial1_Custom.println(F("\r\n+---[ ASCII Waveform Plot ]------------------------------------+"));
   for (int row = 15; row >= 0; row--) {
-    uint16_t row_level = (uint16_t)(row * (4095 / 15));
     if (row == 15)      Serial1_Custom.print(F("3.3V|"));
     else if (row == 8)  Serial1_Custom.print(F("1.6V|"));
     else if (row == 0)  Serial1_Custom.print(F("0.0V|"));
     else                Serial1_Custom.print(F("    |"));
 
     for (int col = 0; col < 64; col++) {
-      uint16_t sample = dso_buffer[col * 2]; // 128 samples decimated to 64 cols
+      uint16_t sample = burst_buffer[col * 2];
       int sample_row = (sample * 15) / 4095;
       if (sample_row == row) {
         Serial1_Custom.print('*');
       } else if (row == 8) {
-        Serial1_Custom.print('-'); // Center line
+        Serial1_Custom.print('-');
       } else {
         Serial1_Custom.print(' ');
       }
@@ -377,27 +499,32 @@ void captureAndPlotFrame() {
 
 void printHelp() {
   Serial1_Custom.println(F("\r\n=============================================================="));
-  Serial1_Custom.println(F("       STM32G0B1 DSO & DDS SIGNAL GENERATOR CONSOLE           "));
-  Serial1_Custom.println(F("       UART on PB6 (TX) | PB7 (RX) @ 115200 baud              "));
+  Serial1_Custom.println(F("       STM32G0B1 HIGH-SPEED DSO & DDS SIGNAL GENERATOR        "));
+  Serial1_Custom.println(F("       USART1 on PB6 (TX) | PB7 (RX)                          "));
   Serial1_Custom.println(F("=============================================================="));
+  Serial1_Custom.println(F(" MAX-SPEED TRANSFER COMMANDS:"));
+  Serial1_Custom.println(F("   baud <rate>    : Switch UART baud (115200, 460800, 921600, 1000000, 2000000)"));
+  Serial1_Custom.println(F("   bin            : Switch to Ultra-Fast Framed Binary Stream (2 bytes/sample)"));
+  Serial1_Custom.println(F("   ascii          : Switch to ASCII Decimal Stream (Arduino Serial Plotter)"));
+  Serial1_Custom.println(F("   burst [N]      : Capture N samples (<=1024) to SRAM at >500kSPS & dump binary"));
+  Serial1_Custom.println(F("   burstcsv [N]   : Capture N samples to SRAM and dump as CSV text"));
+  Serial1_Custom.println(F("   rate <us>      : Stream sample interval in us (0 = maximum blast)"));
+  Serial1_Custom.println(F(""));
   Serial1_Custom.println(F(" SIGNAL GENERATOR COMMANDS:"));
   Serial1_Custom.println(F("   <number>       : Set frequency in Hz (e.g. '1000', '50000')"));
-  Serial1_Custom.println(F("   f <number>     : Set frequency in Hz (e.g. 'f 2500')"));
-  Serial1_Custom.println(F("   s / sine       : Select SINE wave"));
-  Serial1_Custom.println(F("   t / tri        : Select TRIANGLE wave"));
-  Serial1_Custom.println(F("   q / sq         : Select SQUARE wave"));
+  Serial1_Custom.println(F("   s / tri / sq   : Select SINE, TRIANGLE, or SQUARE wave"));
   Serial1_Custom.println(F("   w              : Cycle waveform"));
   Serial1_Custom.println(F("   + / -          : Step frequency up / down"));
   Serial1_Custom.println(F("   * / /          : Multiply / Divide frequency by 10"));
   Serial1_Custom.println(F("   amp <0-7>      : Set output amplitude tap via U14 MUX"));
   Serial1_Custom.println(F(""));
   Serial1_Custom.println(F(" DSO OSCILLOSCOPE COMMANDS:"));
-  Serial1_Custom.println(F("   start / run    : Resume continuous ADC stream (Serial Plotter)"));
-  Serial1_Custom.println(F("   stop / pause   : Stop stream and enter command mode"));
+  Serial1_Custom.println(F("   start / run    : Resume continuous ADC stream"));
+  Serial1_Custom.println(F("   stop / pause   : Stop stream and enter interactive console"));
   Serial1_Custom.println(F("   gain <0-3>     : Select AFE input attenuation/range via U12"));
-  Serial1_Custom.println(F("   volt           : Toggle stream between Raw (0-4095) & Volts"));
+  Serial1_Custom.println(F("   offset <0-4095|V>: Set PA5 DC offset bias (e.g. 'offset 2048' or 'offset 1.65')"));
+  Serial1_Custom.println(F("   volt           : Toggle ASCII stream between Raw (0-4095) & Volts"));
   Serial1_Custom.println(F("   snap / frame   : Capture & render ASCII waveform + statistics"));
-  Serial1_Custom.println(F("   rate <us>      : Set sample interval in microseconds"));
   Serial1_Custom.println(F(""));
   Serial1_Custom.println(F(" 7-SEGMENT DISPLAY:"));
   Serial1_Custom.println(F("   disp <num>     : Show fixed number on MAX7219"));
@@ -411,18 +538,19 @@ void printHelp() {
 
 void printStatus() {
   Serial1_Custom.println(F("\r\n--- Current System Configuration ---"));
+  Serial1_Custom.print(F("  Baud Rate        : ")); Serial1_Custom.print(active_baud_rate); Serial1_Custom.println(F(" bps"));
+  Serial1_Custom.print(F("  Stream Format    : ")); Serial1_Custom.println(dso_binary_mode ? F("FRAMED BINARY (2 bytes/sample)") : (dso_output_volts ? F("ASCII VOLTS") : F("ASCII RAW (0-4095)")));
+  Serial1_Custom.print(F("  DSO Streaming    : ")); Serial1_Custom.println(dso_streaming ? F("ACTIVE") : F("STOPPED (Console Mode)"));
+  Serial1_Custom.print(F("  Sample Interval  : ")); Serial1_Custom.print(sample_interval_us); Serial1_Custom.println(F(" us"));
+  Serial1_Custom.print(F("  DSO Gain / Range : Range ")); Serial1_Custom.print(current_dso_gain); Serial1_Custom.println(F(" of 3 (U12 MUX1..0)"));
+  Serial1_Custom.print(F("  DC Offset (PA5)  : ")); Serial1_Custom.print(current_dc_offset);
+  Serial1_Custom.print(F(" (")); Serial1_Custom.print((current_dc_offset * 3.3f) / 4095.0f, 2); Serial1_Custom.println(F(" V)"));
   Serial1_Custom.print(F("  SigGen Waveform  : "));
   if (current_wave == WAVE_SINE)          Serial1_Custom.println(F("SINE"));
   else if (current_wave == WAVE_TRIANGLE) Serial1_Custom.println(F("TRIANGLE"));
   else                                    Serial1_Custom.println(F("SQUARE"));
-
   Serial1_Custom.print(F("  SigGen Frequency : ")); Serial1_Custom.print(current_freq_hz); Serial1_Custom.println(F(" Hz"));
   Serial1_Custom.print(F("  SigGen Amplitude : Tap ")); Serial1_Custom.print(current_sg_amp); Serial1_Custom.println(F(" of 7 (U14 MUX4..2)"));
-  Serial1_Custom.print(F("  DSO Gain / Range : Range ")); Serial1_Custom.print(current_dso_gain); Serial1_Custom.println(F(" of 3 (U12 MUX1..0)"));
-  Serial1_Custom.print(F("  DSO Streaming    : ")); Serial1_Custom.println(dso_streaming ? F("ACTIVE (Streaming to Laptop)") : F("STOPPED (Console Mode)"));
-  Serial1_Custom.print(F("  Stream Units     : ")); Serial1_Custom.println(dso_output_volts ? F("Volts (0.00-3.30V)") : F("Raw ADC (0-4095)"));
-  Serial1_Custom.print(F("  Sample Interval  : ")); Serial1_Custom.print(sample_interval_us); Serial1_Custom.println(F(" us"));
-  Serial1_Custom.print(F("  ADC Input Pin    : PA3 (ADC1_IN3)")); Serial1_Custom.println();
   Serial1_Custom.println(F("------------------------------------\r\n"));
 }
 
@@ -450,6 +578,56 @@ void executeCommand(char *cmd) {
   // Status
   if (strcmp(lower, "status") == 0) {
     printStatus();
+    return;
+  }
+
+  // Baud Rate Selection
+  if (strncmp(lower, "baud ", 5) == 0) {
+    uint32_t b = atol(lower + 5);
+    if (b >= 9600 && b <= 2500000) {
+      Serial1_Custom.print(F("[UART] Switching baud rate to: "));
+      Serial1_Custom.println(b);
+      Serial1_Custom.flush();
+      delay(50);
+      Serial1_Custom.begin(b);
+      active_baud_rate = b;
+      delay(50);
+      Serial1_Custom.println(F("[UART] Connection active at new baud rate."));
+      return;
+    }
+  }
+
+  // Stream Protocol Selection: Binary vs ASCII
+  if (strcmp(lower, "bin") == 0 || strcmp(lower, "binary") == 0) {
+    dso_binary_mode = true;
+    dso_streaming = true;
+    Serial1_Custom.println(F("[DSO] Framed Binary Stream ACTIVE. Format: [0x80|(S>>6)][S&0x3F]"));
+    return;
+  }
+  if (strcmp(lower, "ascii") == 0) {
+    dso_binary_mode = false;
+    dso_streaming = true;
+    Serial1_Custom.println(F("[DSO] ASCII Stream ACTIVE (Compatible with Serial Plotter)"));
+    return;
+  }
+
+  // Burst Acquisition
+  if (strncmp(lower, "burstcsv", 8) == 0) {
+    int cnt = atoi(lower + 8);
+    if (cnt <= 0 || cnt > BURST_MAX_SAMPLES) cnt = BURST_MAX_SAMPLES;
+    bool was_streaming = dso_streaming;
+    dso_streaming = false;
+    captureBurst((uint16_t)cnt, true);
+    dso_streaming = was_streaming;
+    return;
+  }
+  if (strncmp(lower, "burst", 5) == 0) {
+    int cnt = atoi(lower + 5);
+    if (cnt <= 0 || cnt > BURST_MAX_SAMPLES) cnt = BURST_MAX_SAMPLES;
+    bool was_streaming = dso_streaming;
+    dso_streaming = false;
+    captureBurst((uint16_t)cnt, false);
+    dso_streaming = was_streaming;
     return;
   }
 
@@ -517,7 +695,7 @@ void executeCommand(char *cmd) {
   // DSO Streaming Commands
   if (strcmp(lower, "start") == 0 || strcmp(lower, "run") == 0) {
     dso_streaming = true;
-    Serial1_Custom.println(F("[DSO] Continuous Stream RESUMED (Plotter Mode)"));
+    Serial1_Custom.println(F("[DSO] Continuous Stream RESUMED"));
     return;
   }
   if (strcmp(lower, "stop") == 0 || strcmp(lower, "pause") == 0) {
@@ -558,10 +736,36 @@ void executeCommand(char *cmd) {
     }
   }
 
+  // DC Offset Control (PA5 DAC)
+  if (strncmp(lower, "offset ", 7) == 0 || strncmp(lower, "off ", 4) == 0) {
+    const char *p = (lower[0] == 'o' && lower[1] == 'f' && lower[2] == 'f' && lower[3] == 'e') ? lower + 7 : lower + 4;
+    while (*p == ' ') p++;
+
+    float fval = atof(p);
+    uint16_t dac_val = 2048;
+    if (strchr(p, '.') != NULL || (fval <= 3.35f && strchr(p, 'v') != NULL)) {
+      if (fval < 0.0f) fval = 0.0f;
+      if (fval > 3.3f) fval = 3.3f;
+      dac_val = (uint16_t)((fval / 3.3f) * 4095.0f);
+    } else {
+      long ival = atol(p);
+      if (ival < 0) ival = 0;
+      if (ival > 4095) ival = 4095;
+      dac_val = (uint16_t)ival;
+    }
+    setDcOffset(dac_val);
+    Serial1_Custom.print(F("[AFE] DC Offset (PA5 DAC) set to: "));
+    Serial1_Custom.print(current_dc_offset);
+    Serial1_Custom.print(F(" ("));
+    Serial1_Custom.print((current_dc_offset * 3.3f) / 4095.0f, 2);
+    Serial1_Custom.println(F(" V)"));
+    return;
+  }
+
   // Sample Rate
   if (strncmp(lower, "rate ", 5) == 0) {
     int r = atoi(lower + 5);
-    if (r >= 20 && r <= 100000) {
+    if (r >= 0 && r <= 100000) {
       sample_interval_us = r;
       Serial1_Custom.print(F("[DSO] Sample Interval set to: ")); Serial1_Custom.print(r); Serial1_Custom.println(F(" us"));
       return;
@@ -622,14 +826,13 @@ void processSerialInput() {
     char c = (char)Serial1_Custom.read();
     last_char_time = millis();
 
-    // Echo character back if stream is paused
-    if (!dso_streaming && c != '\r' && c != '\n') {
+    if (!dso_streaming && !dso_binary_mode && c != '\r' && c != '\n') {
       Serial1_Custom.print(c);
     }
 
     if (c == '\r' || c == '\n') {
       if (cmd_idx > 0) {
-        if (!dso_streaming) Serial1_Custom.println();
+        if (!dso_streaming && !dso_binary_mode) Serial1_Custom.println();
         cmd_buf[cmd_idx] = '\0';
         executeCommand(cmd_buf);
         cmd_idx = 0;
@@ -637,7 +840,7 @@ void processSerialInput() {
     } else if (c == 0x08 || c == 0x7F) { // Backspace
       if (cmd_idx > 0) {
         cmd_idx--;
-        if (!dso_streaming) Serial1_Custom.print(F("\b \b"));
+        if (!dso_streaming && !dso_binary_mode) Serial1_Custom.print(F("\b \b"));
       }
     } else {
       if (cmd_idx < sizeof(cmd_buf) - 1) {
@@ -650,7 +853,7 @@ void processSerialInput() {
         if (c == '?' || c == 'h' || c == 'H' || c == 's' || c == 'S' ||
             c == 't' || c == 'T' || c == 'q' || c == 'Q' || c == 'w' ||
             c == '+' || c == '-' || c == '*' || c == '/') {
-          if (!dso_streaming) Serial1_Custom.println();
+          if (!dso_streaming && !dso_binary_mode) Serial1_Custom.println();
           executeCommand(cmd_buf);
           cmd_idx = 0;
         }
@@ -658,9 +861,9 @@ void processSerialInput() {
     }
   }
 
-  // Auto-execute pending single character or number after pause
+  // Auto-execute pending single command after pause
   if (cmd_idx > 0 && (millis() - last_char_time >= 300)) {
-    if (!dso_streaming) Serial1_Custom.println();
+    if (!dso_streaming && !dso_binary_mode) Serial1_Custom.println();
     cmd_buf[cmd_idx] = '\0';
     executeCommand(cmd_buf);
     cmd_idx = 0;
@@ -688,7 +891,7 @@ void setup() {
   afeInit();
 
   // 5. Initialize UART Console & Stream on PB6 (TX) / PB7 (RX)
-  Serial1_Custom.begin(UART_BAUD_RATE);
+  Serial1_Custom.begin(DEFAULT_BAUD_RATE);
   delay(150);
 
   // 6. Display initial frequency on 7-Segment Display
@@ -696,25 +899,44 @@ void setup() {
 
   // 7. Print startup banner and commands to laptop
   Serial1_Custom.println(F("\r\n=============================================================="));
-  Serial1_Custom.println(F(" STM32G0B1 DSO & DDS SIGNAL GENERATOR SYSTEM READY"));
-  Serial1_Custom.println(F(" UART Active on PB6 (TX) and PB7 (RX) @ 115200 baud"));
-  Serial1_Custom.println(F(" Default: 1.00 kHz SINE | Continuous DSO Stream Active"));
-  Serial1_Custom.println(F(" Type 'stop' to pause stream, '?' for full command menu"));
+  Serial1_Custom.println(F(" STM32G0B1 ULTRA-FAST DSO & DDS SIGNAL GENERATOR READY"));
+  Serial1_Custom.println(F(" UART Active on PB6 (TX) and PB7 (RX) @ 2,000,000 baud (2 Mbaud)"));
+  Serial1_Custom.println(F(" Default: Framed Binary Mode @ 100 kSPS Continuous Stream"));
+  Serial1_Custom.println(F(" Commands      : Type 'stop' to pause stream, '?' for full menu"));
   Serial1_Custom.println(F("==============================================================\r\n"));
 }
 
 void loop() {
-  // 1. Handle Laptop UART Input (Commands, Waveform, Frequency, Range)
+  // 1. Handle Laptop UART Input (Commands, Waveform, Frequency, Range, Speed)
   processSerialInput();
 
   // 2. Continuous DSO Sampling & Streaming
   if (dso_streaming) {
-    uint32_t now_us = micros();
-    if (now_us - last_sample_us >= sample_interval_us) {
-      last_sample_us = now_us;
+    if (sample_interval_us > 0) {
+      uint32_t now_us = micros();
+      if (now_us - last_sample_us < sample_interval_us) {
+        return;
+      }
+      last_sample_us += sample_interval_us;
+      if (now_us - last_sample_us > 1000) {
+        last_sample_us = now_us;
+      }
+    }
 
-      uint16_t sample = analogRead(ADC_INPUT_PIN);
+    uint16_t sample = readFastADC();
 
+    if (dso_binary_mode) {
+      // Ultra-fast framed 2-byte format:
+      // Byte 0: 0x80 | ((sample >> 6) & 0x3F) -> Sync MSB (Bit 7 is ALWAYS 1)
+      // Byte 1: sample & 0x3F                 -> Data LSB (Bit 7 is ALWAYS 0)
+      tx_chunk_buf[tx_chunk_idx++] = 0x80 | ((sample >> 6) & 0x3F);
+      tx_chunk_buf[tx_chunk_idx++] = sample & 0x3F;
+
+      if (tx_chunk_idx >= sizeof(tx_chunk_buf)) {
+        Serial1_Custom.write(tx_chunk_buf, sizeof(tx_chunk_buf));
+        tx_chunk_idx = 0;
+      }
+    } else {
       if (dso_output_volts) {
         float volts = (sample * 3.3f) / 4095.0f;
         Serial1_Custom.println(volts, 3);

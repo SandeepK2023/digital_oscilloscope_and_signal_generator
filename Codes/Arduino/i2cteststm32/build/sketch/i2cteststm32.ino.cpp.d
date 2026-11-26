@@ -109,4 +109,7 @@ D:\STMCode\digital_oscilloscope_and_signal_generator\Codes\Arduino\i2cteststm32\
  C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\cores\arduino/pins_arduino.h \
  C:/Users/shish/AppData/Local/Arduino15/packages/STMicroelectronics/hardware/stm32/3.1.0/libraries/SrcWrapper/inc/PinNames.h \
  C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\cores\arduino/pins_arduino_analog.h \
- C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\cores\arduino/pins_arduino_digital.h
+ C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\cores\arduino/pins_arduino_digital.h \
+ C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\system/Drivers/STM32G0xx_HAL_Driver/Inc/stm32g0xx_ll_adc.h \
+ C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\system/Drivers/STM32G0xx_HAL_Driver/Inc/stm32g0xx_ll_bus.h \
+ C:\Users\shish\AppData\Local\Arduino15\packages\STMicroelectronics\hardware\stm32\3.1.0\system/Drivers/STM32G0xx_HAL_Driver/Inc/stm32g0xx_ll_rcc.h
