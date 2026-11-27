@@ -90,10 +90,10 @@ uint8_t      current_dso_gain = 0;       // DSO input range (tap 0 of U12)
 uint16_t     current_dc_offset = 2048;   // PA5 DAC DC Offset Bias (0..4095, default 2048 = ~1.65V)
 bool         dso_streaming    = true;    // Continuous streaming enabled by default
 bool         dso_output_volts = false;   // true = 0.00-3.30V, false = raw 0-4095
-bool         dso_binary_mode  = true;    // Default: ultra-fast 2-byte framed binary stream
+bool         dso_binary_mode  = true;    // Default: ultra-fast 2-byte framed binary stream (50-100 kSPS)
 uint32_t     active_baud_rate = DEFAULT_BAUD_RATE;
 uint32_t     last_sample_us   = 0;
-uint16_t     sample_interval_us = 16;    // 16 us = 62.5 kSPS (rock-solid non-blocking @ 2 Mbaud!)
+uint16_t     sample_interval_us = 20;   // 20 us = 50 kSPS rock-solid, jitter-free continuous rate (50-100 kSPS target)
 
 // 7-Segment Display Tracking
 int          custom_disp_val  = -1;      // -1 = show frequency automatically
@@ -135,13 +135,13 @@ void captureBurst(uint16_t count, bool output_csv);
 void ad9833Write(uint16_t data);
 #line 285 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 void setupFastADC();
-#line 335 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
+#line 327 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 uint16_t readFastADC();
-#line 339 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
+#line 333 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 void afeInit();
-#line 883 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
+#line 887 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 void setup();
-#line 915 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
+#line 919 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 void loop();
 #line 133 "D:\\STMCode\\digital_oscilloscope_and_signal_generator\\Codes\\Arduino\\i2cteststm32\\i2cteststm32.ino"
 void ad9833Write(uint16_t data) {
@@ -167,9 +167,9 @@ void ad9833Write(uint16_t data) {
 
 void ad9833Update() {
   // AD9833 Master Clock = 25 MHz
-  // Formula: FREG = (freq_hz * 2^28) / 25,000,000 = freq_hz * 10.73741824
+  // Formula: FREG = round((freq_hz * 2^28) / 25,000,000)
   if (current_freq_hz > 12500000) current_freq_hz = 12500000;
-  uint32_t f_word = (uint32_t)(((double)current_freq_hz * 268435456.0) / 25000000.0);
+  uint32_t f_word = (uint32_t)(((uint64_t)current_freq_hz * 268435456ULL + 12500000ULL) / 25000000ULL);
 
   uint16_t lsb = 0x4000 | (uint16_t)(f_word & 0x3FFF);
   uint16_t msb = 0x4000 | (uint16_t)((f_word >> 14) & 0x3FFF);
@@ -303,50 +303,44 @@ void setupFastADC() {
   // 2. Configure PA3 as analog input
   pinMode(ADC_INPUT_PIN, INPUT_ANALOG);
 
-  // 3. Configure ADC Clock BEFORE calibration (PCLK 64MHz / 2 = 32MHz)
-  LL_ADC_SetCommonClock(__LL_ADC_COMMON_INSTANCE(ADC1), LL_ADC_CLOCK_SYNC_PCLK_DIV2);
-
-  // 4. Enable ADC internal voltage regulator
+  // 3. Enable ADC internal voltage regulator
   LL_ADC_EnableInternalRegulator(ADC1);
   delayMicroseconds(30);
 
-  // 5. ADC Calibration (executed once at boot, NOT on every read!)
+  // 4. ADC Calibration (executed once at startup, NOT on every read!)
   LL_ADC_StartCalibration(ADC1);
   while (LL_ADC_IsCalibrationOnGoing(ADC1)) {}
   delayMicroseconds(10);
 
-  // 6. Configure Resolution (12-bit) & Modes
+  // 5. Configure ADC Clock & Resolution (12-bit)
+  LL_ADC_SetCommonClock(__LL_ADC_COMMON_INSTANCE(ADC1), LL_ADC_CLOCK_SYNC_PCLK_DIV2);
   LL_ADC_SetResolution(ADC1, LL_ADC_RESOLUTION_12B);
   LL_ADC_SetDataAlignment(ADC1, LL_ADC_DATA_ALIGN_RIGHT);
   LL_ADC_SetLowPowerMode(ADC1, LL_ADC_LP_MODE_NONE);
   LL_ADC_SetTriggerFrequencyMode(ADC1, LL_ADC_TRIGGER_FREQ_HIGH);
 
-  // 7. Sampling Time: 39.5 cycles @ 32MHz (~1.23 us sample + 0.39 us convert = 615 kSPS)
-  //    Ensures full 12-bit analog settling through the AFE mux & resistor ladder.
+  // 6. Channel PA3 (ADC1_IN3)
+  LL_ADC_REG_SetSequencerConfigurable(ADC1, LL_ADC_REG_SEQ_FIXED);
+  LL_ADC_REG_SetSequencerChannels(ADC1, LL_ADC_CHANNEL_3);
+
+  // 7. Sampling Time: 39.5 ADC clock cycles (1.23 us at 32 MHz)
+  // Essential for signal fidelity: gives the sample cap time to fully charge through the CD4051 mux & AFE ladder!
   LL_ADC_SetSamplingTimeCommonChannels(ADC1, LL_ADC_SAMPLINGTIME_COMMON_1, LL_ADC_SAMPLINGTIME_39CYCLES_5);
   LL_ADC_SetChannelSamplingTime(ADC1, LL_ADC_CHANNEL_3, LL_ADC_SAMPLINGTIME_COMMON_1);
 
-  // 8. Channel PA3 (ADC1_IN3) + wait for CCRDY handshake
-  LL_ADC_ClearFlag_CCRDY(ADC1);
-  LL_ADC_REG_SetSequencerConfigurable(ADC1, LL_ADC_REG_SEQ_FIXED);
-  LL_ADC_REG_SetSequencerChannels(ADC1, LL_ADC_CHANNEL_3);
-  while (!LL_ADC_IsActiveFlag_CCRDY(ADC1)) {}
-  LL_ADC_ClearFlag_CCRDY(ADC1);
-
-  // 9. Continuous Hardware Mode: ADC converts non-stop in background!
-  LL_ADC_REG_SetContinuousMode(ADC1, LL_ADC_REG_CONV_CONTINUOUS);
+  // 8. Single conversion on-demand (eliminates continuous switching dynamic load and register bus collisions)
+  LL_ADC_REG_SetContinuousMode(ADC1, LL_ADC_REG_CONV_SINGLE);
   LL_ADC_REG_SetOverrun(ADC1, LL_ADC_REG_OVR_DATA_OVERWRITTEN);
 
-  // 10. Enable ADC
+  // 9. Enable ADC
   LL_ADC_ClearFlag_ADRDY(ADC1);
   LL_ADC_Enable(ADC1);
   while (!LL_ADC_IsActiveFlag_ADRDY(ADC1)) {}
-
-  // 11. Start continuous hardware conversions
-  LL_ADC_REG_StartConversion(ADC1);
 }
 
 inline uint16_t readFastADC() {
+  LL_ADC_REG_StartConversion(ADC1);
+  while (!LL_ADC_IsActiveFlag_EOC(ADC1)) {}
   return LL_ADC_REG_ReadConversionData12(ADC1);
 }
 
@@ -810,20 +804,28 @@ void executeCommand(char *cmd) {
     }
   }
 
-  // Frequency Parsing: "f <num>" or direct "<num>"
+  // Frequency Parsing: "freq <num>", "f <num>", or direct "<num>" (supports k/K, m/M, hz/Hz)
   const char *p = lower;
-  if (strncmp(p, "f ", 2) == 0) p += 2;
-  else if (strncmp(p, "freq ", 5) == 0) p += 5;
+  if (strncmp(p, "freq ", 5) == 0) p += 5;
+  else if (strncmp(p, "f ", 2) == 0) p += 2;
+  while (*p == ' ') p++;
 
-  bool is_num = true;
-  for (int j = 0; p[j]; j++) {
-    if (!isdigit(p[j])) { is_num = false; break; }
+  double mult = 1.0;
+  char num_str[24];
+  uint8_t n_len = 0;
+  while (*p && (isdigit(*p) || *p == '.')) {
+    if (n_len < sizeof(num_str) - 1) num_str[n_len++] = *p;
+    p++;
   }
+  num_str[n_len] = '\0';
+  while (*p == ' ') p++;
+  if (*p == 'k' || *p == 'K') mult = 1000.0;
+  else if (*p == 'm' || *p == 'M') mult = 1000000.0;
 
-  if (is_num && strlen(p) > 0) {
-    uint32_t f = atol(p);
-    if (f >= 1 && f <= 12500000) {
-      current_freq_hz = f;
+  if (n_len > 0) {
+    double f_val = atof(num_str) * mult;
+    if (f_val >= 1.0 && f_val <= 12500000.0) {
+      current_freq_hz = (uint32_t)(f_val + 0.5);
       ad9833Update();
       showFrequencyOn7Seg(current_freq_hz);
       Serial1_Custom.print(F("[SigGen] Frequency set to: "));
@@ -870,9 +872,11 @@ void processSerialInput() {
         cmd_buf[cmd_idx] = '\0';
       }
 
-      // Fast single-character shortcuts (only symbols that never start multi-letter commands!)
+      // Fast single-character commands (execute immediately)
       if (cmd_idx == 1) {
-        if (c == '?' || c == '+' || c == '-' || c == '*' || c == '/') {
+        if (c == '?' || c == 'h' || c == 'H' || c == 's' || c == 'S' ||
+            c == 't' || c == 'T' || c == 'q' || c == 'Q' || c == 'w' ||
+            c == '+' || c == '-' || c == '*' || c == '/') {
           if (!dso_streaming && !dso_binary_mode) Serial1_Custom.println();
           executeCommand(cmd_buf);
           cmd_idx = 0;
@@ -921,52 +925,40 @@ void setup() {
   Serial1_Custom.println(F("\r\n=============================================================="));
   Serial1_Custom.println(F(" STM32G0B1 ULTRA-FAST DSO & DDS SIGNAL GENERATOR READY"));
   Serial1_Custom.println(F(" UART Active on PB6 (TX) and PB7 (RX) @ 2,000,000 baud (2 Mbaud)"));
-  Serial1_Custom.println(F(" Default: Framed Binary Mode @ 100 kSPS Continuous Stream"));
+  Serial1_Custom.println(F(" Default: Framed Binary Mode @ 50 kSPS Continuous Stream (Jitter-Free)"));
   Serial1_Custom.println(F(" Commands      : Type 'stop' to pause stream, '?' for full menu"));
   Serial1_Custom.println(F("==============================================================\r\n"));
 }
 
 void loop() {
   // 1. Handle Laptop UART Input (Commands, Waveform, Frequency, Range, Speed)
-  processSerialInput();
+  if (Serial1_Custom.available() > 0) {
+    processSerialInput();
+  }
 
   // 2. Continuous DSO Sampling & Streaming
   if (dso_streaming) {
-    if (dso_binary_mode && Serial1_Custom.availableForWrite() < 2) {
-      last_sample_us = micros();
-      return;
-    }
+    uint32_t now_us = micros();
+    if ((uint32_t)(now_us - last_sample_us) >= sample_interval_us) {
+      last_sample_us = now_us;
 
-    if (sample_interval_us > 0) {
-      uint32_t now_us = micros();
-      uint32_t elapsed = (uint32_t)(now_us - last_sample_us);
-      if (elapsed < sample_interval_us) {
-        return;
-      }
-      // Advance by exact interval to avoid drift, or resync if delayed >2x to prevent burst distortion
-      if (elapsed < (uint32_t)(sample_interval_us * 2U)) {
-        last_sample_us += sample_interval_us;
+      uint16_t sample = readFastADC();
+
+      if (dso_binary_mode) {
+        // Direct non-blocking 2-byte frame:
+        // Byte 0: 0x80 | ((sample >> 6) & 0x3F) -> Sync MSB (Bit 7 is ALWAYS 1)
+        // Byte 1: sample & 0x3F                 -> Data LSB (Bit 7 is ALWAYS 0)
+        uint8_t packet[2];
+        packet[0] = 0x80 | ((sample >> 6) & 0x3F);
+        packet[1] = (uint8_t)(sample & 0x3F);
+        Serial1_Custom.write(packet, 2);
       } else {
-        last_sample_us = now_us;
-      }
-    }
-
-    uint16_t sample = readFastADC();
-
-    if (dso_binary_mode) {
-      // Ultra-fast framed 2-byte format sent immediately (never overflows 64B TX ring buffer!):
-      // Byte 0: 0x80 | ((sample >> 6) & 0x3F) -> Sync MSB (Bit 7 is ALWAYS 1)
-      // Byte 1: sample & 0x3F                 -> Data LSB (Bit 7 is ALWAYS 0)
-      uint8_t pkt[2];
-      pkt[0] = 0x80 | ((sample >> 6) & 0x3F);
-      pkt[1] = sample & 0x3F;
-      Serial1_Custom.write(pkt, 2);
-    } else {
-      if (dso_output_volts) {
-        float volts = (sample * 3.3f) / 4095.0f;
-        Serial1_Custom.println(volts, 3);
-      } else {
-        Serial1_Custom.println(sample); // Compatible with Arduino Serial Plotter
+        if (dso_output_volts) {
+          float volts = (sample * 3.3f) / 4095.0f;
+          Serial1_Custom.println(volts, 3);
+        } else {
+          Serial1_Custom.println(sample); // Compatible with Arduino Serial Plotter
+        }
       }
     }
   }

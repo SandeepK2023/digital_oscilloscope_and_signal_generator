@@ -63,7 +63,7 @@ class SerialWorker:
 
         # Metrics
         self.total_samples = 0
-        self.sample_rate_sps = 100000.0  # Initial default: 100 kSPS @ 2,000,000 baud binary stream
+        self.sample_rate_sps = 50000.0  # Initial default: 50 kSPS @ 2,000,000 baud binary stream
         self.baud_rate = 2000000
         self.port_name = ""
         self.detected_mode = "Auto-Detecting"
@@ -76,7 +76,7 @@ class SerialWorker:
             self.ser = serial.Serial(port, baud, timeout=0.1)
             self.port_name = port
             self.baud_rate = baud
-            self.sample_rate_sps = 100000.0 if baud >= 1000000 else 1900.0
+            self.sample_rate_sps = 50000.0 if baud >= 1000000 else 1900.0
             self.running = True
 
             # Start background reader thread
@@ -115,7 +115,12 @@ class SerialWorker:
         try:
             if not cmd_str.endswith("\n"):
                 cmd_str += "\r\n"
-            self.ser.write(cmd_str.encode("ascii", errors="ignore"))
+            data = cmd_str.encode("ascii", errors="ignore")
+            # Inter-character pacing (1 ms per byte):
+            # Prevents STM32 hardware UART Overrun Error (ORE) at 2 Mbaud during 50 kSPS streaming
+            for b in data:
+                self.ser.write(bytes([b]))
+                time.sleep(0.001)
             self.ser.flush()
             return True
         except Exception as e:
@@ -204,11 +209,12 @@ class SerialWorker:
                         self.total_samples += len(local_accum)
                     local_accum.clear()
 
-                # Calculate Sample Rate (SPS) every 0.5s
+                # Calculate Sample Rate (SPS) every 0.5s with smoothing to avoid display jitter
                 now = time.time()
                 dt = now - last_rate_calc
                 if dt >= 0.5:
-                    self.sample_rate_sps = samples_since_rate / dt
+                    measured_sps = samples_since_rate / dt
+                    self.sample_rate_sps = (0.75 * self.sample_rate_sps) + (0.25 * measured_sps)
                     samples_since_rate = 0
                     last_rate_calc = now
 
@@ -388,15 +394,22 @@ class OscilloscopeCanvas(tk.Canvas):
 
             self.triggered_flag = found_trigger
 
-            # Frequency estimation
+            # Frequency estimation with Schmitt trigger (hysteresis) to eliminate noise jitter
             freq_est = 0.0
-            eff_sps = sample_rate_sps if sample_rate_sps > 0 else 1900.0
+            eff_sps = sample_rate_sps if sample_rate_sps > 0 else 50000.0
             if v_pp > (0.10 * self.calib_factor):
+                hysteresis = max(0.04 * v_pp, 0.05)
                 crossings = []
-                mid = v_avg
+                state = 0  # -1 = below (v_avg - hyst), +1 = above (v_avg + hyst)
                 for k in range(1, len(volts)):
-                    if volts[k - 1] < mid <= volts[k]:
-                        crossings.append(k)
+                    v = volts[k]
+                    if state != 1 and v > (v_avg + hysteresis):
+                        if state == -1:
+                            crossings.append(k)
+                        state = 1
+                    elif state != -1 and v < (v_avg - hysteresis):
+                        state = -1
+
                 if len(crossings) >= 2:
                     avg_period_samples = (crossings[-1] - crossings[0]) / (len(crossings) - 1)
                     if avg_period_samples > 0:
@@ -405,16 +418,29 @@ class OscilloscopeCanvas(tk.Canvas):
             # Time per division calculation
             time_per_div_ms = (display_span / 10.0) / eff_sps * 1000.0
 
-            self.hud_metrics = {
-                "vpp": v_pp,
-                "vmax": v_max,
-                "vmin": v_min,
-                "vavg": v_avg,
-                "freq": freq_est,
-                "sps": sample_rate_sps,
-                "v_div": v_div,
-                "t_div_ms": time_per_div_ms
-            }
+            # Smooth HUD values with Exponential Moving Average (EMA) to eliminate parameter flickering
+            alpha = 0.20  # Fast, smooth response (~100 ms time constant)
+            if self.hud_metrics["vpp"] == 0.0:
+                self.hud_metrics["vpp"] = v_pp
+                self.hud_metrics["vmax"] = v_max
+                self.hud_metrics["vmin"] = v_min
+                self.hud_metrics["vavg"] = v_avg
+                self.hud_metrics["freq"] = freq_est
+                self.hud_metrics["sps"] = eff_sps
+            else:
+                self.hud_metrics["vpp"] += alpha * (v_pp - self.hud_metrics["vpp"])
+                self.hud_metrics["vmax"] += alpha * (v_max - self.hud_metrics["vmax"])
+                self.hud_metrics["vmin"] += alpha * (v_min - self.hud_metrics["vmin"])
+                self.hud_metrics["vavg"] += alpha * (v_avg - self.hud_metrics["vavg"])
+                if freq_est > 0:
+                    if self.hud_metrics["freq"] == 0.0:
+                        self.hud_metrics["freq"] = freq_est
+                    else:
+                        self.hud_metrics["freq"] += alpha * (freq_est - self.hud_metrics["freq"])
+                self.hud_metrics["sps"] += alpha * (eff_sps - self.hud_metrics["sps"])
+
+            self.hud_metrics["v_div"] = v_div
+            self.hud_metrics["t_div_ms"] = time_per_div_ms
 
             # Select sample slice starting from trigger
             display_slice = volts[trig_idx: trig_idx + display_span]
@@ -1052,8 +1078,8 @@ class DSOApp(tk.Tk):
             if current_baud != 2000000:
                 self.lbl_status.configure(text="⚡ Upgrading STM32 UART to 2,000,000 baud...", fg=THEME["trace_cyan"])
                 self.update_idletasks()
-                # Send commands to STM32 to switch to 100kSPS binary stream & 2M baud
-                self.worker.send_command("rate 10\r\n")
+                # Send commands to STM32 to switch to 50kSPS binary stream & 2M baud
+                self.worker.send_command("rate 20\r\n")
                 self.worker.send_command("bin\r\n")
                 self.worker.send_command("baud 2000000\r\n")
                 time.sleep(0.12)
@@ -1063,8 +1089,8 @@ class DSOApp(tk.Tk):
                 self.worker.connect(port, 2000000)
             else:
                 self.worker.send_command("bin\r\n")
-                self.worker.send_command("rate 10\r\n")
-                self.lbl_status.configure(text="⚡ Turbo Boost Active: 2,000,000 Baud | 100 kSPS Binary", fg=THEME["success_green"])
+                self.worker.send_command("rate 20\r\n")
+                self.lbl_status.configure(text="⚡ Turbo Boost Active: 2,000,000 Baud | 50 kSPS Binary", fg=THEME["success_green"])
         else:
             self._toggle_connection()
 
@@ -1162,13 +1188,23 @@ class DSOApp(tk.Tk):
         self.current_freq_hz = int(freq_hz)
         self.entry_freq.delete(0, tk.END)
         self.entry_freq.insert(0, str(self.current_freq_hz))
-        self.worker.send_command(f"{self.current_freq_hz}\r\n")
+        self.worker.send_command(f"freq {self.current_freq_hz}\r\n")
 
     def _on_freq_submit(self):
+        txt = self.entry_freq.get().strip().lower()
         try:
-            val = int(self.entry_freq.get().strip())
+            mult = 1.0
+            if txt.endswith("khz") or txt.endswith("k"):
+                txt = txt.replace("khz", "").replace("k", "").strip()
+                mult = 1000.0
+            elif txt.endswith("mhz") or txt.endswith("m"):
+                txt = txt.replace("mhz", "").replace("m", "").strip()
+                mult = 1000000.0
+            elif txt.endswith("hz"):
+                txt = txt.replace("hz", "").strip()
+            val = int(float(txt) * mult)
             self._set_frequency(val)
-        except ValueError:
+        except (ValueError, TypeError):
             pass
 
     def _adjust_freq_step(self, delta):
