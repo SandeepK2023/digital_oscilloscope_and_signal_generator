@@ -555,6 +555,75 @@ class DSOApp(tk.Tk):
                   selectbackground=[("readonly", THEME["bg_card"])],
                   selectforeground=[("readonly", THEME["text_main"])])
 
+        # High-Visibility Modern Sliders
+        # Cyan Slider (Scope scales, Y-position, DC Offset, Amplitude)
+        style.configure("Cyan.Horizontal.TScale",
+                        background=THEME["trace_cyan"],
+                        troughcolor="#0e1217",
+                        bordercolor="#30363d",
+                        lightcolor="#58d9ec",
+                        darkcolor="#0891b2",
+                        sliderthickness=15,
+                        sliderlength=24)
+        style.map("Cyan.Horizontal.TScale",
+                  background=[("active", "#ffffff"), ("focus", "#ffffff"), ("pressed", "#7dd3fc")])
+
+        # Gold Slider (Trigger Level - matching amber/gold trigger line)
+        style.configure("Gold.Horizontal.TScale",
+                        background=THEME["trigger_gold"],
+                        troughcolor="#0e1217",
+                        bordercolor="#30363d",
+                        lightcolor="#fde047",
+                        darkcolor="#ca8a04",
+                        sliderthickness=15,
+                        sliderlength=24)
+        style.map("Gold.Horizontal.TScale",
+                  background=[("active", "#ffffff"), ("focus", "#ffffff"), ("pressed", "#fef08a")])
+
+    def _enable_slider_keyboard(self, scale, step, page_step=None):
+        """Allows clicking on the slider to focus it, and using Arrow keys / Mouse wheel to adjust."""
+        if page_step is None:
+            page_step = step * 5
+
+        # Tap/click to focus immediately so arrow keys work
+        scale.bind("<Button-1>", lambda e: scale.focus_set(), add="+")
+
+        def on_key(event):
+            curr = scale.get()
+            low = min(float(scale.cget("from")), float(scale.cget("to")))
+            high = max(float(scale.cget("from")), float(scale.cget("to")))
+            if event.keysym in ("Right", "Up"):
+                scale.set(min(high, curr + step))
+                return "break"
+            elif event.keysym in ("Left", "Down"):
+                scale.set(max(low, curr - step))
+                return "break"
+            elif event.keysym == "Prior":  # Page Up
+                scale.set(min(high, curr + page_step))
+                return "break"
+            elif event.keysym == "Next":   # Page Down
+                scale.set(max(low, curr - page_step))
+                return "break"
+            elif event.keysym == "Home":
+                scale.set(low)
+                return "break"
+            elif event.keysym == "End":
+                scale.set(high)
+                return "break"
+
+        def on_wheel(event):
+            curr = scale.get()
+            low = min(float(scale.cget("from")), float(scale.cget("to")))
+            high = max(float(scale.cget("from")), float(scale.cget("to")))
+            if event.delta > 0:
+                scale.set(min(high, curr + step))
+            elif event.delta < 0:
+                scale.set(max(low, curr - step))
+            return "break"
+
+        scale.bind("<Key>", on_key)
+        scale.bind("<MouseWheel>", on_wheel)
+
     def _build_ui(self):
         # Top Header Bar
         self._build_header_bar()
@@ -670,11 +739,9 @@ class DSOApp(tk.Tk):
         tk.Label(row_scale, text="Y-Scale (V):", font=(FONT_FAMILY, 8, "bold"),
                  fg=THEME["trace_cyan"], bg=THEME["bg_panel"]).pack(side=tk.LEFT, padx=(0, 4))
 
-        self.scale_y_zoom = tk.Scale(row_scale, from_=0.2, to=5.0, resolution=0.1, orient=tk.HORIZONTAL,
-                                     showvalue=False, length=120, bg=THEME["bg_panel"], fg=THEME["text_main"],
-                                     highlightthickness=0, troughcolor=THEME["bg_card"],
-                                     activebackground=THEME["trace_cyan"], sliderrelief=tk.FLAT,
-                                     command=self._on_y_zoom_change)
+        self.scale_y_zoom = ttk.Scale(row_scale, from_=0.2, to=5.0, orient=tk.HORIZONTAL,
+                                      style="Cyan.Horizontal.TScale", length=120,
+                                      command=self._on_y_zoom_change)
         self.scale_y_zoom.set(1.0)
         self.scale_y_zoom.pack(side=tk.LEFT, padx=2)
 
@@ -688,11 +755,9 @@ class DSOApp(tk.Tk):
         tk.Label(row_scale, text="X-Scale (T):", font=(FONT_FAMILY, 8, "bold"),
                  fg=THEME["trace_cyan"], bg=THEME["bg_panel"]).pack(side=tk.LEFT, padx=(6, 4))
 
-        self.scale_x_zoom = tk.Scale(row_scale, from_=50, to=1500, resolution=25, orient=tk.HORIZONTAL,
-                                     showvalue=False, length=130, bg=THEME["bg_panel"], fg=THEME["text_main"],
-                                     highlightthickness=0, troughcolor=THEME["bg_card"],
-                                     activebackground=THEME["trace_cyan"], sliderrelief=tk.FLAT,
-                                     command=self._on_x_zoom_change)
+        self.scale_x_zoom = ttk.Scale(row_scale, from_=50, to=1500, orient=tk.HORIZONTAL,
+                                      style="Cyan.Horizontal.TScale", length=130,
+                                      command=self._on_x_zoom_change)
         self.scale_x_zoom.set(400)
         self.scale_x_zoom.pack(side=tk.LEFT, padx=2)
 
@@ -704,13 +769,16 @@ class DSOApp(tk.Tk):
         tk.Label(row_scale, text="Y-Pos:", font=(FONT_FAMILY, 8),
                  fg=THEME["text_muted"], bg=THEME["bg_panel"]).pack(side=tk.LEFT, padx=(6, 4))
 
-        self.scale_y_pos = tk.Scale(row_scale, from_=-5.0, to=10.0, resolution=0.2, orient=tk.HORIZONTAL,
-                                    showvalue=False, length=80, bg=THEME["bg_panel"], fg=THEME["text_main"],
-                                    highlightthickness=0, troughcolor=THEME["bg_card"],
-                                    activebackground=THEME["trace_cyan"], sliderrelief=tk.FLAT,
-                                    command=self._on_y_pos_change)
+        self.scale_y_pos = ttk.Scale(row_scale, from_=-5.0, to=10.0, orient=tk.HORIZONTAL,
+                                     style="Cyan.Horizontal.TScale", length=80,
+                                     command=self._on_y_pos_change)
         self.scale_y_pos.set(0.0)
         self.scale_y_pos.pack(side=tk.LEFT, padx=2)
+
+        # Enable click-to-focus and Keyboard Arrow Key / Mouse Wheel navigation
+        self._enable_slider_keyboard(self.scale_y_zoom, step=0.1, page_step=0.5)
+        self._enable_slider_keyboard(self.scale_x_zoom, step=25, page_step=100)
+        self._enable_slider_keyboard(self.scale_y_pos, step=0.2, page_step=1.0)
 
         # Reset Zoom Button
         btn_reset_scale = tk.Button(row_scale, text="Reset Scale", font=(FONT_FAMILY, 7, "bold"),
@@ -753,13 +821,12 @@ class DSOApp(tk.Tk):
         tk.Label(row_trig, text="Level:", font=(FONT_FAMILY, 8),
                  fg=THEME["text_muted"], bg=THEME["bg_panel"]).pack(side=tk.LEFT, padx=(2, 4))
 
-        self.scale_trig = tk.Scale(row_trig, from_=0.1, to=12.0, resolution=0.1, orient=tk.HORIZONTAL,
-                                   showvalue=False, length=120, bg=THEME["bg_panel"], fg=THEME["text_main"],
-                                   highlightthickness=0, troughcolor=THEME["bg_card"],
-                                   activebackground=THEME["trigger_gold"], sliderrelief=tk.FLAT,
-                                   command=self._on_slider_trigger_change)
+        self.scale_trig = ttk.Scale(row_trig, from_=0.1, to=12.0, orient=tk.HORIZONTAL,
+                                    style="Gold.Horizontal.TScale", length=120,
+                                    command=self._on_slider_trigger_change)
         self.scale_trig.set(self.canvas.trigger_level_volts)
         self.scale_trig.pack(side=tk.LEFT, padx=2)
+        self._enable_slider_keyboard(self.scale_trig, step=0.1, page_step=0.5)
 
         self.lbl_trig_val = tk.Label(row_trig, text=f"{self.canvas.trigger_level_volts:0.2f} V",
                                      font=(FONT_FAMILY, 8, "bold"),
@@ -838,14 +905,12 @@ class DSOApp(tk.Tk):
         offset_slider_box = tk.Frame(card_afe, bg=THEME["bg_card"])
         offset_slider_box.pack(fill=tk.X, padx=8, pady=(0, 2))
 
-        self.scale_hw_offset = tk.Scale(offset_slider_box, from_=0.0, to=3.3, resolution=0.05,
-                                        orient=tk.HORIZONTAL, showvalue=False,
-                                        bg=THEME["bg_card"], fg=THEME["text_main"],
-                                        highlightthickness=0, troughcolor=THEME["bg_panel"],
-                                        activebackground=THEME["trace_cyan"], sliderrelief=tk.FLAT,
-                                        command=self._on_hw_offset_change)
+        self.scale_hw_offset = ttk.Scale(offset_slider_box, from_=0.0, to=3.3,
+                                         orient=tk.HORIZONTAL, style="Cyan.Horizontal.TScale",
+                                         command=self._on_hw_offset_change)
         self.scale_hw_offset.set(1.65) # Mid-rail default 1.65V
         self.scale_hw_offset.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 6))
+        self._enable_slider_keyboard(self.scale_hw_offset, step=0.05, page_step=0.25)
 
         self.lbl_hw_offset_val = tk.Label(offset_slider_box, text="1.65 V", font=(FONT_FAMILY, 8, "bold"),
                                           fg=THEME["text_main"], bg=THEME["bg_card"], width=6)
@@ -947,19 +1012,23 @@ class DSOApp(tk.Tk):
             b.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=1)
 
         # Output Amplitude Tap (U14 MUX)
-        tk.Label(card_siggen, text="Output Amplitude Tap (U14 MUX):", font=(FONT_FAMILY, 8, "bold"),
-                 fg=THEME["text_muted"], bg=THEME["bg_card"]).pack(anchor="w", padx=8, pady=(4, 2))
+        amp_header = tk.Frame(card_siggen, bg=THEME["bg_card"])
+        amp_header.pack(fill=tk.X, padx=8, pady=(4, 2))
+        tk.Label(amp_header, text="Output Amplitude Tap (U14 MUX):", font=(FONT_FAMILY, 8, "bold"),
+                 fg=THEME["text_muted"], bg=THEME["bg_card"]).pack(side=tk.LEFT)
+        self.lbl_amp_val = tk.Label(amp_header, text=str(self.current_amplitude), font=(FONT_FAMILY, 8, "bold"),
+                                    fg=THEME["trace_cyan"], bg=THEME["bg_card"])
+        self.lbl_amp_val.pack(side=tk.RIGHT)
 
         amp_box = tk.Frame(card_siggen, bg=THEME["bg_card"])
         amp_box.pack(fill=tk.X, padx=8, pady=(0, 6))
 
-        self.scale_amp = tk.Scale(amp_box, from_=0, to=7, orient=tk.HORIZONTAL,
-                                  showvalue=True, bg=THEME["bg_card"], fg=THEME["text_main"],
-                                  highlightthickness=0, troughcolor=THEME["bg_panel"],
-                                  activebackground=THEME["trace_cyan"], sliderrelief=tk.FLAT,
-                                  command=self._on_amp_change)
+        self.scale_amp = ttk.Scale(amp_box, from_=0, to=7, orient=tk.HORIZONTAL,
+                                   style="Cyan.Horizontal.TScale",
+                                   command=self._on_amp_change)
         self.scale_amp.set(self.current_amplitude)
         self.scale_amp.pack(fill=tk.X)
+        self._enable_slider_keyboard(self.scale_amp, step=1)
 
         # ----------------------------------------------------------------------
         # Card 4: 7-Segment Display (MAX7219)
@@ -1015,19 +1084,22 @@ class DSOApp(tk.Tk):
     def _on_y_zoom_change(self, val):
         z = float(val)
         self.canvas.y_zoom = z
-        self.lbl_y_zoom_val.configure(text=f"{z:0.1f}x")
+        if hasattr(self, "lbl_y_zoom_val"):
+            self.lbl_y_zoom_val.configure(text=f"{z:0.1f}x")
 
     def _on_x_zoom_change(self, val):
-        pts = int(val)
+        pts = int(float(val))
         self.canvas.x_span_pts = pts
-        self.lbl_x_zoom_val.configure(text=f"{pts} pts")
+        if hasattr(self, "lbl_x_zoom_val"):
+            self.lbl_x_zoom_val.configure(text=f"{pts} pts")
 
     def _on_y_pos_change(self, val):
         self.canvas.y_offset = float(val)
 
     def _on_hw_offset_change(self, val):
         v = float(val)
-        self.lbl_hw_offset_val.configure(text=f"{v:0.2f} V")
+        if hasattr(self, "lbl_hw_offset_val"):
+            self.lbl_hw_offset_val.configure(text=f"{v:0.2f} V")
         if self.is_connected:
             self.worker.send_command(f"offset {v:0.2f}\r\n")
 
@@ -1150,7 +1222,8 @@ class DSOApp(tk.Tk):
     def _on_slider_trigger_change(self, val):
         v = float(val)
         self.canvas.trigger_level_volts = v
-        self.lbl_trig_val.configure(text=f"{v:0.2f} V")
+        if hasattr(self, "lbl_trig_val"):
+            self.lbl_trig_val.configure(text=f"{v:0.2f} V")
 
     def _on_canvas_trigger_drag(self, new_volts):
         self.scale_trig.set(new_volts)
@@ -1214,7 +1287,9 @@ class DSOApp(tk.Tk):
         self._set_frequency(int(self.current_freq_hz * factor))
 
     def _on_amp_change(self, val):
-        self.current_amplitude = int(val)
+        self.current_amplitude = int(float(val))
+        if hasattr(self, "lbl_amp_val"):
+            self.lbl_amp_val.configure(text=str(self.current_amplitude))
         self.worker.send_command(f"amp {self.current_amplitude}\r\n")
 
     def _on_disp_num_submit(self):
