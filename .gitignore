@@ -1,7 +1,7 @@
 payments/
 .history/
 **/.history/
-Signal_generator/Gain_amplifier_test/Project Backups/
+
 # KiCad temporary, lock, and backup files
 *.lck
 ~*

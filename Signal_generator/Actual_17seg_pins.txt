@@ -1,0 +1,9 @@
+A - 1     18 - B
+M - 2     17 - N
+K - 3     16 - C
+H - 4     15 - P
+U - 5     14 - R
+S - 6     13 - D
+T - 7     12 - DP
+G - 8     11 - common Anode
+F - 9     10 - E
